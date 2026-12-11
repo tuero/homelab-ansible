@@ -4,7 +4,7 @@
 # -----------------------------------------------------------------------------
 
 # Make the homelab LAN reachable from devices connected to the tailnet.
-tailscale_advertise_routes: "192.168.2.0/24"
+tailscale_advertise_routes: "{{ homelab_lan_cidr }}"
 
 # Allow this VM to be selected as a Tailscale exit node.
 tailscale_advertise_exit_node: true
@@ -14,66 +14,69 @@ tailscale_advertise_exit_node: true
 # AdGuard Home
 # -----------------------------------------------------------------------------
 
-adguardhome_bind_ip: "192.168.2.236"
-# Migrate the persisted AdGuard listener configuration from the previous LAN.
-adguardhome_previous_bind_ip: "192.168.2.212"
+adguardhome_bind_ip: "{{ homelab_ips.infra }}"
+# Migrate the persisted AdGuard listener configuration from its pre-migration IP.
+adguardhome_previous_bind_ip: "{{ homelab_infra_previous_ip }}"
 adguardhome_admin_username: "tuero"
 
 adguardhome_dns_rewrites:
 
   # TrueNAS
   - domain: "falador.tuerolab.ca"
-    answer: "192.168.2.234"
+    answer: "{{ homelab_ips.truenas }}"
 
-  # Proxmox hypervisor
+  # Proxmox hypervisors (HTTPS through Caddy on Ardougne)
   - domain: "keldagrim.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
+
+  - domain: "prifddinas.tuerolab.ca"
+    answer: "{{ homelab_ips.services }}"
 
   # GPU / deep-learning server
   - domain: "varrock.tuerolab.ca"
-    answer: "192.168.2.111"
+    answer: "{{ homelab_ips.gpu }}"
 
   # Infrastructure server
   - domain: "lumbridge.tuerolab.ca"
-    answer: "192.168.2.236"
+    answer: "{{ homelab_ips.infra }}"
 
   # Docker / services server
   - domain: "ardougne.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   # Services behind Caddy
   - domain: "truenas.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "homepage.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "status.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "jupyter.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "adguard.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "radarr.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "sonarr.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "tautulli.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "plex.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "bazarr.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "prowlarr.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"
 
   - domain: "qbittorrent.tuerolab.ca"
-    answer: "192.168.2.113"
+    answer: "{{ homelab_ips.services }}"

@@ -1,0 +1,7 @@
+---
+- name: Restart Plex Auto Languages
+  community.docker.docker_compose_v2:
+    project_src: "{{ arr_stack_dir }}"
+    services:
+      - plex-auto-languages
+    state: restarted

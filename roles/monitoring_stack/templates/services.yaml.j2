@@ -3,23 +3,27 @@
     - Keldagrim:
         icon: proxmox.png
         href: https://keldagrim.tuerolab.ca
-        description: "192.168.2.110\nProxmox host"
+        description: "{{ homelab_ips.keldagrim }}\nGPU Proxmox host"
+    - Prifddinas:
+        icon: proxmox.png
+        href: https://prifddinas.tuerolab.ca
+        description: "{{ homelab_ips.prifddinas }}\nInfra and services Proxmox host"
     - Varrock:
         icon: jupyter.png
         href: https://jupyter.tuerolab.ca
-        description: "192.168.2.111\nGPU development, CUDA, JupyterLab"
+        description: "{{ homelab_ips.gpu }}\nGPU development, CUDA, JupyterLab"
     - Lumbridge:
         icon: adguard-home.png
         href: https://adguard.tuerolab.ca
-        description: "192.168.2.236\nAdGuard DNS, Tailscale router, exit node"
+        description: "{{ homelab_ips.infra }}\nAdGuard DNS, Tailscale router, exit node"
     - Ardougne:
         icon: homepage.png
         href: https://homepage.tuerolab.ca
-        description: "192.168.2.113\nDocker, Caddy, media services, monitoring"
+        description: "{{ homelab_ips.services }}\nDocker, Caddy, media services, monitoring"
     - Falador:
         icon: truenas.png
         href: https://truenas.tuerolab.ca
-        description: "192.168.2.234\nTrueNAS storage, backups, SMB shares"
+        description: "{{ homelab_ips.truenas }}\nTrueNAS storage, backups, SMB shares"
 
 - Monitoring:
     - Uptime Kuma:
@@ -42,21 +46,31 @@
     - Proxmox:
         icon: proxmox.png
         href: "https://keldagrim.tuerolab.ca"
-        description: Proxmox Hypervisor
-        siteMonitor: https://192.168.2.110:8006
+        description: GPU hypervisor on Keldagrim
+        siteMonitor: https://{{ homelab_ips.keldagrim }}:8006
         widget:
             type: proxmox
-            url: https://192.168.2.110:8006
+            url: https://{{ homelab_ips.keldagrim }}:8006
             username: api@pam!homepage
-            password: "{{ vault_homepage_proxmox_api_token }}"
+            password: "{{ vault_homepage_proxmox_keldagrim_api_token }}"
+    - Prifddinas:
+        icon: proxmox.png
+        href: "https://prifddinas.tuerolab.ca"
+        description: Infra and services hypervisor
+        siteMonitor: https://{{ homelab_ips.prifddinas }}:8006
+        widget:
+            type: proxmox
+            url: https://{{ homelab_ips.prifddinas }}:8006
+            username: api@pam!homepage
+            password: "{{ vault_homepage_proxmox_prifddinas_api_token }}"
     - TrueNAS:
         icon: truenas.png
         href: "https://truenas.tuerolab.ca"
         description: Storage on Falador
-        siteMonitor: http://192.168.2.234:81
+        siteMonitor: http://{{ homelab_ips.truenas }}:81
         widget:
             type: truenas
-            url: http://192.168.2.234:81
+            url: http://{{ homelab_ips.truenas }}:81
             version: 1
             username: root
             password: "{{ vault_homepage_truenas_password }}"
@@ -65,17 +79,17 @@
         icon: adguard-home.png
         href: "https://adguard.tuerolab.ca"
         description: DNS and internal rewrites on Lumbridge
-        siteMonitor: http://192.168.2.236:3001
+        siteMonitor: http://{{ homelab_ips.infra }}:3001
         widget:
             type: adguard
-            url: http://192.168.2.236:3001
+            url: http://{{ homelab_ips.infra }}:3001
             username: tuero
             password: "{{ vault_adguard_password }}"
     - JupyterLab:
         icon: jupyter.png
         href: "https://jupyter.tuerolab.ca"
         description: GPU development environment
-        siteMonitor: http://192.168.2.111:8888
+        siteMonitor: http://{{ homelab_ips.gpu }}:8888
 
 - Media:
     - Plex:
@@ -83,6 +97,10 @@
         href: "https://plex.tuerolab.ca/web"
         description: Media library and streaming
         siteMonitor: http://plex:32400/identity
+        widget:
+            type: plex
+            url: "http://plex:32400"
+            key: "{{ vault_homepage_plex_token }}"
     - Radarr:
         icon: radarr.png
         href: "https://radarr.tuerolab.ca"
@@ -106,6 +124,13 @@
         href: "https://tautulli.tuerolab.ca"
         description: Plex activity and statistics
         siteMonitor: http://tautulli:8181
+        widget:
+            type: tautulli
+            url: "http://tautulli:8181"
+            key: "{{ vault_homepage_tautulli_api_key }}"
+            enableUser: true # optional, defaults to false
+            showEpisodeNumber: true # optional, defaults to false
+            expandOneStreamToTwoRows: false # optional, defaults to true
     - qBittorrent:
         icon: qbittorrent.png
         href: "https://qbittorrent.tuerolab.ca"

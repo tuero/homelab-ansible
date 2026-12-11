@@ -1,4 +1,10 @@
 ---
+- name: Validate Plex Auto Languages update behaviour
+  ansible.builtin.assert:
+    that:
+      - arr_plex_auto_languages_update_level in ['show', 'season']
+      - arr_plex_auto_languages_update_strategy in ['all', 'next']
+
 - name: Get service user UID
   ansible.builtin.command:
     cmd: "id -u {{ dev_user }}"
@@ -44,6 +50,24 @@
     - bazarr
     - prowlarr
 
+- name: Restrict Plex Auto Languages application data
+  ansible.builtin.file:
+    path: "{{ arr_appdata_root }}/plex-auto-languages"
+    state: directory
+    owner: "{{ dev_user }}"
+    group: "{{ dev_user }}"
+    mode: "0700"
+
+- name: Install Plex Auto Languages configuration
+  ansible.builtin.template:
+    src: plex-auto-languages.yaml.j2
+    dest: "{{ arr_appdata_root }}/plex-auto-languages/config.yaml"
+    owner: "{{ dev_user }}"
+    group: "{{ dev_user }}"
+    mode: "0600"
+  no_log: true
+  notify: Restart Plex Auto Languages
+
 - name: Install Plex claim environment file
   ansible.builtin.template:
     src: plex.env.j2
@@ -68,3 +92,14 @@
     state: present
     remove_orphans: true
     pull: always
+
+- name: Apply Plex Auto Languages configuration changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify NVIDIA GPU access inside Plex
+  ansible.builtin.command:
+    argv: [docker, exec, plex, nvidia-smi]
+  changed_when: false
+  when:
+    - arr_plex_nvidia_enabled | bool
+    - not ansible_check_mode

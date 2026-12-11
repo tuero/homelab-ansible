@@ -7,18 +7,43 @@ This repository configures Ubuntu VMs that already exist in Proxmox. Proxmox, Cl
 | Group | Inventory host | IP | Role |
 | --- | --- | --- | --- |
 | `gpu_servers` | `gpu-server` | `192.168.2.111` | CUDA development and JupyterLab |
-| `infra_servers` | `infra` | `192.168.2.236` | Tailscale and AdGuard Home |
-| `services_servers` | `services` | `192.168.2.113` | Docker services |
+| `infra_servers` | `infra` | `192.168.2.211` | Tailscale and AdGuard Home |
+| `services_servers` | `services` | `192.168.2.212` | Docker services |
+
+Target topology: Keldagrim (`192.168.2.110`) hosts Varrock (GPU VM,
+`192.168.2.111`). Prifddinas (`192.168.2.210`) hosts Lumbridge (infra VM,
+`192.168.2.211`) and Ardougne (services VM, `192.168.2.212`). VM hostnames
+and inventory aliases remain unchanged. See the Homelab notes' **Future Proxmox
+Split** checklist for the manual migration and network cutover.
 
 Cloud-Init creates user `tuero` and installs the controller's initial SSH key. Ansible manages configuration from that point.
 
-Infra uses a static Cloud-Init address (`ip=192.168.2.236/24,gw=192.168.2.1`)
+Infra uses a static Cloud-Init address (`ip=192.168.2.211/24,gw=192.168.2.1`)
 with NIC MAC `02:24:11:3C:91:94` and initial DNS `192.168.2.1`.
 Keep static host addresses outside Bell's DHCP allocation range. After the
-modem reset, the AdGuard role migrates its persisted listener configuration
-from `192.168.2.212` to the new address. Switch modem DNS to `192.168.2.236` only after
+VM move, the AdGuard role migrates its persisted listener configuration
+from `192.168.2.236` to `192.168.2.211`. Switch modem DNS to `192.168.2.211` only after
 both public and internal queries directly against AdGuard succeed. Configure
-Tailscale split DNS for `tuerolab.ca` with nameserver `192.168.2.236`.
+Tailscale split DNS for `tuerolab.ca` with nameserver `192.168.2.211`.
+
+## Network Address Configuration
+
+**Edit `group_vars/all/network.yml` when a host IP or network range changes.**
+Ansible automatically loads this file for every managed host. `homelab_ips`
+contains the Proxmox, GPU, infra, services, and TrueNAS addresses; inventory
+connections, AdGuard rewrites/listeners, Caddy upstreams, TrueNAS mounts, and
+Homepage all reference that map. LAN/Tailscale ranges and the shared Caddy
+admin allowlist are defined in the same file.
+
+For example, inventory uses `ansible_host: "{{ homelab_ips.services }}"` and
+Caddy uses `upstream: "{{ homelab_ips.infra }}:3001"`. Update the map entry
+instead of editing these consumers.
+
+When moving infra, set `homelab_infra_previous_ip` to its old address so the
+AdGuard role can migrate its persisted listener; set it to `""` when no migration
+is needed. Change the actual host/guest networking separately, then apply the
+affected roles. Bell DNS and Tailscale split DNS are manual settings, and the
+address tables/examples in the notes and README should be kept in sync.
 
 ## Vault
 
@@ -66,6 +91,7 @@ The services role order is:
 truenas_mounts
 service_appdata_restore   # recovery only; skipped by normal runs
 docker
+nvidia_container         # enabled for the passed-through Plex GPU
 arr_stack
 downloads_stack
 reverse_proxy
@@ -77,7 +103,7 @@ Tag-only runs assume their prerequisites already exist. Use a full host-group ru
 
 ### Plex
 
-Plex is hosted on Ardougne, the services VM (`192.168.2.113`), in the
+Plex is hosted on Ardougne, the services VM (`192.168.2.212`), in the
 `arr_stack` Compose project, with `/mnt/media` mounted at
 `/media` and persistent settings, library metadata, and watch history under
 `/srv/docker/appdata/plex`. Its appdata is included in daily backups and
@@ -92,7 +118,7 @@ before generating the short-lived first-run claim token:
 
 ```bash
 ./run.sh --limit infra_servers --tags adguard
-./run.sh --limit services_servers --tags arr,proxy,monitoring,backups
+./run.sh --limit services_servers --tags nvidia,arr,proxy,monitoring,backups
 ```
 
 For a new server, get a token from <https://plex.tv/claim>, then run within four
@@ -113,7 +139,7 @@ environment variable clear the token; an already claimed or restored server
 does not need another token.
 
 Open `https://plex.tuerolab.ca/web` (direct access:
-`http://192.168.2.113:32400/web`), sign in, and create libraries using paths such
+`http://192.168.2.212:32400/web`), sign in, and create libraries using paths such
 as `/media/Movies`, `/media/TV Shows`, and `/media/Anime`. In Plex's advanced
 **Settings > Network**, set **Custom server access URLs** to
 `https://plex.tuerolab.ca:443` so clients can discover the proxy address.
@@ -130,6 +156,74 @@ history; a claim token alone does not migrate them. Disable automatic trash
 emptying before changing library paths to `/media/...`, then verify libraries,
 playback, and Tautulli before retiring the source instance. Only one instance
 using the migrated server identity should run at a time.
+
+#### NVIDIA Hardware Transcoding
+
+Once the GPU is passed through to Ardougne in Proxmox, run this on the Mac:
+
+```bash
+./run.sh --limit services_servers --tags nvidia,arr
+```
+
+The `nvidia_container` role installs the Ubuntu NVIDIA driver and pinned NVIDIA
+Container Toolkit, reboots the VM if the driver changes or a reboot is pending,
+verifies `nvidia-smi`, and configures Docker's NVIDIA runtime without replacing
+other daemon settings. Docker restarts when its runtime configuration or toolkit
+changes, briefly interrupting containers. Docker must already be installed for
+this scoped command; use the full services-group run for a fresh VM.
+
+The services group enables `nvidia_container_enabled` and derives
+`arr_plex_nvidia_enabled` from it. Plex receives `runtime: nvidia`, GPU visibility,
+and video/compute/utility capabilities. The ARR role verifies GPU access with
+`docker exec plex nvidia-smi`. Set `nvidia_container_enabled: false` to deploy
+Plex without NVIDIA GPU access; this does not uninstall existing drivers.
+
+The driver branch is selected with `nvidia_container_driver_package` (default
+`nvidia-driver-595-open`, supporting the GTX 1660). The four Container Toolkit
+packages share `nvidia_container_toolkit_version` in
+`roles/nvidia_container/defaults/main.yml`; update that pin together after
+reviewing the NVIDIA release and checking available APT versions.
+
+In Plex's advanced **Settings > Transcoder**, enable hardware acceleration,
+hardware-accelerated encoding, and HDR tone mapping. Select the NVIDIA device
+if offered. Plex Pass is required. Force a 4K-to-1080p transcode and check for
+`(hw)` in the expanded playback details; test subtitles separately.
+
+### Plex Auto Languages
+
+[Plex Auto Languages](https://github.com/RemiRigal/Plex-Auto-Languages) runs as
+`plex-auto-languages` in the `arr` project and connects to `http://plex:32400`.
+When a user selects audio/subtitle tracks during TV playback, it propagates
+those preferences across that show for that user. It selects existing tracks;
+it does not download subtitles or modify media files.
+
+It reuses `vault_homepage_plex_token`, which must be the persistent Plex server
+owner's `X-Plex-Token`, not a claim token. Set it with
+`ansible-vault edit group_vars/all/vault.yml` if it is not already configured.
+To use a separate owner token, override `arr_plex_auto_languages_token` with
+another Vault-backed variable.
+
+Run on the Mac controller:
+
+```bash
+./run.sh --limit services_servers --tags arr,backups
+```
+
+The defaults `arr_plex_auto_languages_update_level: show` and
+`arr_plex_auto_languages_update_strategy: all` apply to all episodes of a show.
+Use `season` to limit changes to the current season, or `next` to update only
+subsequent episodes. Play and library-scan triggers are enabled. Audio choices
+are propagated along with subtitle choices. Change the tracks while an episode
+is playing, then check another episode of that show using the same Plex user.
+
+Configuration and cached state are stored in
+`/srv/docker/appdata/plex-auto-languages` and included in backup/restore checks.
+Ansible restarts the helper when its configuration changes. It runs without a
+published port or a Web UI. Inspect it from Ardougne with:
+
+```bash
+docker compose --project-directory /srv/docker/compose/arr logs --tail 100 plex-auto-languages
+```
 
 ### Tautulli
 
@@ -193,11 +287,13 @@ The same command installs a fresh host or updates an existing one without deleti
 | Tailscale | `tailscale_version` in `roles/tailscale/defaults/main.yml` | `./run.sh --limit infra_servers --tags tailscale` |
 | Docker Engine and plugins | `docker_ce_version`, `docker_containerd_version`, `docker_buildx_version`, `docker_compose_version` in `roles/docker/defaults/main.yml` | `./run.sh --limit services_servers --tags docker` |
 | Plex, Radarr, Sonarr, Tautulli, Bazarr, Prowlarr | `arr_images.<service>` in `roles/arr_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags arr` |
+| Plex Auto Languages | `arr_images.plex_auto_languages` in `roles/arr_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags arr` |
 | Gluetun and qBittorrent | `gluetun_image`, `qbittorrent_image` in `roles/downloads_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags downloads` |
 | Caddy and Cloudflare module | `caddy_version`, `caddy_cloudflare_module_version` in `roles/reverse_proxy/defaults/main.yml` | `./run.sh --limit services_servers --tags proxy` |
 | Homepage and Uptime Kuma | `homepage_image`, `uptime_kuma_image` in `roles/monitoring_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags monitoring` |
 | LLVM and GCC | `llvm_version`, `gcc_version` in `group_vars/gpu_servers/vars.yml` | `./run.sh --limit gpu_servers --tags dev` |
 | NVIDIA driver and CUDA toolkit | `nvidia_driver_package`, `cuda_toolkit_version`, `cuda_toolkit_package_version` in `group_vars/gpu_servers/vars.yml` | `./run.sh --limit gpu_servers --tags cuda` |
+| Plex NVIDIA driver and Container Toolkit | `nvidia_container_driver_package`, `nvidia_container_toolkit_version` in `roles/nvidia_container/defaults/main.yml` | `./run.sh --limit services_servers --tags nvidia,arr` |
 | JupyterLab environment | `jupyter_python_version`, `jupyterlab_version`, `jupyter_ipykernel_version` in `group_vars/gpu_servers/vars.yml` | `./run.sh --limit gpu_servers --tags jupyter` |
 
 Docker references use a release tag and immutable digest.
@@ -206,6 +302,18 @@ The Compose roles pull the requested image and recreate only changed containers;
 
 ### Finding Container Image Pins
 
+From the Mac controller, use the helper with a LinuxServer service name:
+
+```bash
+./image-pin.sh radarr
+./image-pin.sh plex
+```
+
+It fetches the latest LinuxServer release tag and resolves its image-index
+digest using Docker Buildx over SSH on Ardougne (`tuero@192.168.2.113`).
+The output is the complete image reference to copy into the role variable.
+The controller needs `curl`, `python3`, and `ssh`.
+
 For LinuxServer images, use its latest GitHub release to obtain the complete container tag, including the LinuxServer `-ls` revision.
 Then query the image index digest through Docker on the services VM. Set `service` to `plex`, `radarr`, `sonarr`, `tautulli`, `bazarr`, `prowlarr`, or `qbittorrent`:
 
@@ -213,7 +321,7 @@ Then query the image index digest through Docker on the services VM. Set `servic
 service=radarr
 tag="$(curl -fsSL "https://api.github.com/repos/linuxserver/docker-${service}/releases/latest" \
   | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')"
-digest="$(ssh tuero@192.168.2.113 \
+digest="$(ssh tuero@192.168.2.212 \
   "docker buildx imagetools inspect --format '{{.Manifest.Digest}}' lscr.io/linuxserver/${service}:${tag}")"
 printf 'lscr.io/linuxserver/%s:%s@%s\n' "$service" "$tag" "$digest"
 ```
@@ -231,11 +339,12 @@ For non-LinuxServer images, first select and review a release tag from the upstr
 | `gluetun_image` | `qmcgaw/gluetun` | `qdm12/gluetun` GitHub releases |
 | `homepage_image` | `ghcr.io/gethomepage/homepage` | `gethomepage/homepage` GitHub releases |
 | `uptime_kuma_image` | `louislam/uptime-kuma` | `louislam/uptime-kuma` GitHub releases |
+| `arr_images.plex_auto_languages` | `remirigal/plex-auto-languages` | `RemiRigal/Plex-Auto-Languages` GitHub releases |
 
 ```bash
 image=qmcgaw/gluetun
 tag=v3.41.3
-digest="$(ssh tuero@192.168.2.113 \
+digest="$(ssh tuero@192.168.2.212 \
   "docker buildx imagetools inspect --format '{{.Manifest.Digest}}' ${image}:${tag}")"
 printf '%s:%s@%s\n' "$image" "$tag" "$digest"
 ```
@@ -247,8 +356,8 @@ After updating the corresponding role variable, take a backup and run the scoped
 Before updating a stateful services-VM application, run and verify its backup:
 
 ```bash
-ssh tuero@192.168.2.113 sudo systemctl start service-appdata-backup.service
-ssh tuero@192.168.2.113 systemctl status service-appdata-backup.service
+ssh tuero@192.168.2.212 sudo systemctl start service-appdata-backup.service
+ssh tuero@192.168.2.212 systemctl status service-appdata-backup.service
 ```
 
 Verify the service version and health after deployment, then commit the updated pin.
@@ -381,7 +490,7 @@ It refuses to run when `/srv/docker/appdata` contains data, Docker containers ar
 5. Recreate Docker, Compose files, generated secrets, and services:
 
 ```bash
-./run.sh --limit services_servers --tags docker,arr,downloads,proxy,monitoring
+./run.sh --limit services_servers --tags docker,nvidia,arr,downloads,proxy,monitoring
 ```
 
 6. Validate applications, media access, Gluetun, qBittorrent forwarding, and Caddy.

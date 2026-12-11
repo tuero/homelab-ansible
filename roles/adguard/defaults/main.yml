@@ -7,7 +7,7 @@ adguardhome_archive: "/tmp/AdGuardHome-{{ adguardhome_version }}.tar.gz"
 adguardhome_extract_dir: "/tmp/AdGuardHome-{{ adguardhome_version }}"
 adguardhome_config_file: "{{ adguardhome_install_dir }}/AdGuardHome.yaml"
 
-adguardhome_bind_ip: "192.168.2.236"
+adguardhome_bind_ip: "{{ homelab_ips.infra }}"
 adguardhome_previous_bind_ip: ""
 
 # AdGuard's temporary first-run installation wizard.

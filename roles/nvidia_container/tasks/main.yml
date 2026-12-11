@@ -1,0 +1,104 @@
+---
+- name: Require an Ubuntu amd64 VM for NVIDIA container support
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Ubuntu'
+      - ansible_facts['architecture'] == 'x86_64'
+
+- name: Install NVIDIA driver prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - linux-headers-generic
+    state: present
+    update_cache: true
+
+- name: Install NVIDIA driver for the passed-through GPU
+  ansible.builtin.apt:
+    name: "{{ nvidia_container_driver_package }}"
+    state: present
+  register: nvidia_container_driver_install
+
+- name: Check whether the VM requires a reboot
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: nvidia_container_reboot_required
+
+- name: Reboot services VM after driver installation or pending kernel updates
+  ansible.builtin.reboot:
+    reboot_timeout: 900
+  when:
+    - not ansible_check_mode
+    - nvidia_container_driver_install.changed or nvidia_container_reboot_required.stat.exists
+
+- name: Verify NVIDIA driver and GPU inside the VM
+  ansible.builtin.command: nvidia-smi
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Create NVIDIA repository keyring directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install NVIDIA Container Toolkit signing key
+  ansible.builtin.get_url:
+    url: https://nvidia.github.io/libnvidia-container/gpgkey
+    dest: /etc/apt/keyrings/nvidia-container-toolkit.asc
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Configure NVIDIA Container Toolkit repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/nvidia-container-toolkit.list
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      deb [arch=amd64 signed-by=/etc/apt/keyrings/nvidia-container-toolkit.asc] https://nvidia.github.io/libnvidia-container/stable/deb/amd64 /
+
+- name: Install pinned NVIDIA Container Toolkit packages
+  ansible.builtin.apt:
+    name: "{{ nvidia_container_packages }}"
+    state: present
+    allow_downgrade: true
+    update_cache: true
+  register: nvidia_container_toolkit_install
+  notify: Restart Docker for NVIDIA runtime
+
+- name: Check for existing Docker daemon configuration
+  ansible.builtin.stat:
+    path: /etc/docker/daemon.json
+  register: nvidia_container_daemon_file
+
+- name: Read existing Docker daemon configuration
+  ansible.builtin.slurp:
+    src: /etc/docker/daemon.json
+  register: nvidia_container_daemon_config
+  when: nvidia_container_daemon_file.stat.exists
+
+- name: Determine whether the NVIDIA Docker runtime is configured
+  ansible.builtin.set_fact:
+    nvidia_container_runtime_configured: >-
+      {{ 'nvidia' in
+         ((nvidia_container_daemon_config.content | default('e30=') | b64decode | from_json).get('runtimes', {})) }}
+
+- name: Configure NVIDIA runtime while preserving existing Docker settings
+  ansible.builtin.command:
+    argv:
+      - nvidia-ctk
+      - runtime
+      - configure
+      - --runtime=docker
+  when:
+    - not ansible_check_mode
+    - nvidia_container_toolkit_install.changed or not nvidia_container_runtime_configured
+  changed_when: true
+  notify: Restart Docker for NVIDIA runtime
+
+- name: Apply NVIDIA runtime before deploying GPU containers
+  ansible.builtin.meta: flush_handlers

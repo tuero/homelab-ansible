@@ -1,0 +1,10 @@
+---
+nvidia_container_enabled: false
+# Turing and newer GPUs, including the GTX 1660. Installed from Ubuntu's repo.
+nvidia_container_driver_package: "nvidia-driver-595-open"
+nvidia_container_toolkit_version: "1.20.2-1"
+nvidia_container_packages:
+  - "nvidia-container-toolkit={{ nvidia_container_toolkit_version }}"
+  - "nvidia-container-toolkit-base={{ nvidia_container_toolkit_version }}"
+  - "libnvidia-container-tools={{ nvidia_container_toolkit_version }}"
+  - "libnvidia-container1={{ nvidia_container_toolkit_version }}"

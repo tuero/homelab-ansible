@@ -69,6 +69,10 @@
     - role: docker
       tags: [docker, services]
 
+    - role: nvidia_container
+      when: nvidia_container_enabled | default(false) | bool
+      tags: [nvidia, services]
+
     - role: arr_stack
       tags: [arr, services]
 

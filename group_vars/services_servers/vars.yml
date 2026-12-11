@@ -20,6 +20,10 @@
 # service-backups SMB share.
 docker_proxy_network: "proxy"
 
+# NVIDIA GPU passed through from Proxmox for Plex hardware transcoding.
+nvidia_container_enabled: true
+arr_plex_nvidia_enabled: "{{ nvidia_container_enabled }}"
+
 # Docker must not start media-dependent containers before this mount is usable.
 # This gates the Docker daemon, so all containers on this VM wait for the mount.
 docker_required_cifs_mounts:

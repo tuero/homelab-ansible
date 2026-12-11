@@ -18,6 +18,7 @@ service_backup_lock_file: "/run/lock/service-appdata-backup.lock"
 # stateful services here when their appdata is added to the backup contract.
 service_backup_expected_directories:
   - plex
+  - plex-auto-languages
   - radarr
   - sonarr
   - tautulli

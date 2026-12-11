@@ -1,0 +1,10 @@
+---
+plexautolanguages:
+  update_level: {{ arr_plex_auto_languages_update_level | to_json }}
+  update_strategy: {{ arr_plex_auto_languages_update_strategy | to_json }}
+  trigger_on_play: true
+  trigger_on_scan: true
+  trigger_on_activity: false
+  plex:
+    url: "http://plex:32400"
+    token: {{ arr_plex_auto_languages_token | to_json }}

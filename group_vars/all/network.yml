@@ -1,0 +1,20 @@
+---
+# Single source of truth for homelab addresses. Loaded for every inventory host.
+# These values configure Ansible connections and services, not guest networking.
+homelab_ips:
+  keldagrim: "192.168.2.110"
+  gpu: "192.168.2.111"       # Varrock
+  prifddinas: "192.168.2.210"
+  infra: "192.168.2.211"     # Lumbridge
+  services: "192.168.2.212"  # Ardougne / Caddy
+  truenas: "192.168.2.234"   # Falador
+
+homelab_lan_cidr: "192.168.2.0/24"
+homelab_tailscale_cidr: "100.64.0.0/10"
+homelab_admin_networks:
+  - "{{ homelab_lan_cidr }}"
+  - "{{ homelab_tailscale_cidr }}"
+
+# When changing infra's IP, record its old address here so the AdGuard role can
+# migrate the persisted listener. Use an empty string when no migration is needed.
+homelab_infra_previous_ip: "192.168.2.236"

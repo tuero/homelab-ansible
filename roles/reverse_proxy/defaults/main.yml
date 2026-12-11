@@ -11,38 +11,35 @@ caddy_image: "tuerolab-caddy:{{ caddy_version }}-cloudflare"
 reverse_proxy_routes:
   # Proxmox uses its self-signed HTTPS listener on the hypervisor.
   - host: "keldagrim.tuerolab.ca"
-    upstream: "https://192.168.2.110:8006"
+    upstream: "https://{{ homelab_ips.keldagrim }}:8006"
     tls_insecure_skip_verify: true
-    allowed_networks:
-      - "192.168.2.0/24"
-      - "100.64.0.0/10"
+    allowed_networks: "{{ homelab_admin_networks }}"
+
+  - host: "prifddinas.tuerolab.ca"
+    upstream: "https://{{ homelab_ips.prifddinas }}:8006"
+    tls_insecure_skip_verify: true
+    allowed_networks: "{{ homelab_admin_networks }}"
 
   # TrueNAS stays directly reachable as Falador; this is its clean UI URL.
   - host: "truenas.tuerolab.ca"
-    upstream: "192.168.2.234:81"
-    allowed_networks:
-      - "192.168.2.0/24"
-      - "100.64.0.0/10"
+    upstream: "{{ homelab_ips.truenas }}:81"
+    allowed_networks: "{{ homelab_admin_networks }}"
 
   - host: "homepage.tuerolab.ca"
     upstream: "homepage:3000"
-    allowed_networks:
-      - "192.168.2.0/24"
-      - "100.64.0.0/10"
+    allowed_networks: "{{ homelab_admin_networks }}"
 
   - host: "status.tuerolab.ca"
     upstream: "uptime-kuma:3001"
-    allowed_networks:
-      - "192.168.2.0/24"
-      - "100.64.0.0/10"
+    allowed_networks: "{{ homelab_admin_networks }}"
 
   # JupyterLab runs on Varrock rather than the Docker host.
   - host: "jupyter.tuerolab.ca"
-    upstream: "192.168.2.111:8888"
+    upstream: "{{ homelab_ips.gpu }}:8888"
 
   # AdGuard runs on Lumbridge rather than the Docker host.
   - host: "adguard.tuerolab.ca"
-    upstream: "192.168.2.236:3001"
+    upstream: "{{ homelab_ips.infra }}:3001"
 
   - host: "radarr.tuerolab.ca"
     upstream: "radarr:7878"
