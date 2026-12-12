@@ -36,6 +36,70 @@ services:
     restart: unless-stopped
 
 
+  jellyfin:
+    image: "{{ arr_images.jellyfin }}"
+    container_name: jellyfin
+{% if arr_jellyfin_nvidia_enabled | bool %}
+    runtime: nvidia
+{% endif %}
+
+    networks:
+      - default
+      - {{ arr_proxy_network }}
+
+    environment:
+      PUID: "{{ arr_uid.stdout }}"
+      PGID: "{{ arr_gid.stdout }}"
+      TZ: "{{ arr_timezone }}"
+      UMASK: "022"
+      JELLYFIN_PublishedServerUrl: "{{ arr_jellyfin_public_url }}"
+{% if arr_jellyfin_nvidia_enabled | bool %}
+      NVIDIA_VISIBLE_DEVICES: "all"
+      NVIDIA_DRIVER_CAPABILITIES: "compute,video,utility"
+{% endif %}
+
+    volumes:
+      - "{{ arr_appdata_root }}/jellyfin:/config"
+      - "/mnt/media:/media"
+      - "{{ arr_jellyfin_transcode_dir }}:/transcode"
+
+    ports:
+      - "8096:8096"
+
+    restart: unless-stopped
+
+
+  seerr:
+    image: "{{ arr_images.seerr }}"
+    container_name: seerr
+    init: true
+    user: "{{ arr_uid.stdout }}:{{ arr_gid.stdout }}"
+
+    networks:
+      - default
+      - {{ arr_proxy_network }}
+
+    environment:
+      TZ: "{{ arr_timezone }}"
+      LOG_LEVEL: "info"
+      PORT: "5055"
+
+    volumes:
+      - "{{ arr_appdata_root }}/seerr:/app/config"
+
+    ports:
+      - "5055:5055"
+
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5055/api/v1/settings/public"]
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+
+    restart: unless-stopped
+
+
   plex-auto-languages:
     image: "{{ arr_images.plex_auto_languages }}"
     container_name: plex-auto-languages

@@ -173,10 +173,11 @@ changes, briefly interrupting containers. Docker must already be installed for
 this scoped command; use the full services-group run for a fresh VM.
 
 The services group enables `nvidia_container_enabled` and derives
-`arr_plex_nvidia_enabled` from it. Plex receives `runtime: nvidia`, GPU visibility,
-and video/compute/utility capabilities. The ARR role verifies GPU access with
-`docker exec plex nvidia-smi`. Set `nvidia_container_enabled: false` to deploy
-Plex without NVIDIA GPU access; this does not uninstall existing drivers.
+`arr_plex_nvidia_enabled` and `arr_jellyfin_nvidia_enabled` from it. Both media
+servers receive `runtime: nvidia`, GPU visibility, and video/compute/utility
+capabilities. The ARR role verifies GPU access with `nvidia-smi` inside both
+containers. Set `nvidia_container_enabled: false` to deploy without NVIDIA GPU
+access; this does not uninstall existing drivers.
 
 The driver branch is selected with `nvidia_container_driver_package` (default
 `nvidia-driver-595-open`, supporting the GTX 1660). The four Container Toolkit
@@ -188,6 +189,67 @@ In Plex's advanced **Settings > Transcoder**, enable hardware acceleration,
 hardware-accelerated encoding, and HDR tone mapping. Select the NVIDIA device
 if offered. Plex Pass is required. Force a 4K-to-1080p transcode and check for
 `(hw)` in the expanded playback details; test subtitles separately.
+
+### Jellyfin and Seerr
+
+Jellyfin and Seerr run alongside Plex in the `arr` Compose project. Seerr is the
+maintained successor to Overseerr/Jellyseerr and was selected for this setup.
+
+From the Mac controller, deploy DNS, GPU support, the applications, Caddy,
+Homepage links, and backup configuration:
+
+```bash
+./run.sh --limit infra_servers --tags adguard
+./run.sh --limit services_servers --tags nvidia,arr,proxy,monitoring,backups
+```
+
+The NVIDIA role can reboot Ardougne and restart Docker when driver/runtime
+changes require it. If its existing GPU setup is current, it is reused.
+
+| Service | HTTPS URL | Direct access | Appdata |
+| --- | --- | --- | --- |
+| Jellyfin | `https://jellyfin.tuerolab.ca` | `http://192.168.2.212:8096` | `/srv/docker/appdata/jellyfin` |
+| Seerr | `https://seerr.tuerolab.ca` | `http://192.168.2.212:5055` | `/srv/docker/appdata/seerr` |
+
+For a blank Jellyfin install:
+
+1. Complete the wizard, create an administrator, and add libraries from
+   `/media/Movies`, `/media/TV Shows`, `/media/Anime`, etc. These are the same
+   TrueNAS files used by Plex; Jellyfin accounts and watch history are separate.
+2. In **Dashboard > Playback > Transcoding**, select **NVIDIA NVENC**, enable
+   hardware encoding and supported decoding formats (including HEVC 10-bit),
+   and enable tone mapping for HDR-to-SDR playback. The GTX 1660 has no AV1
+   hardware support; leave AV1 hardware decoding/encoding disabled.
+3. Set the transcode path to `/transcode`, backed by local
+   `/srv/docker/cache/jellyfin` outside appdata backups. The directory is
+   recreated by Ansible during recovery. Media is mounted at `/media`.
+4. Verify `docker exec jellyfin nvidia-smi` on Ardougne and force a 4K-to-1080p
+   transcode. Plex and Jellyfin share the same GPU, VRAM, and encoder capacity;
+   no second Proxmox passthrough is needed. Jellyfin hardware transcoding does
+   not require Plex Pass.
+
+For a blank Seerr install, open its wizard and choose Plex or Jellyfin as the
+media-server integration. Use internal Docker addresses with SSL disabled:
+
+| Integration | Host | Port |
+| --- | --- | --- |
+| Plex | `plex` | `32400` |
+| Jellyfin | `jellyfin` | `8096` |
+| Radarr | `radarr` | `7878` |
+| Sonarr | `sonarr` | `8989` |
+
+Configure Radarr/Sonarr API keys, default quality profiles, and root folders
+from their existing configuration. Seerr manages requests through their APIs
+and does not need a media bind mount. Its `/app/config` directory is mounted
+from appdata and runs as the service UID/GID.
+
+Both services are stopped with the `arr` project for consistent appdata backups,
+and their directories are required by restore checks. After deployment/setup,
+run and verify `service-appdata-backup.service` on Ardougne to publish a new
+archive containing both directories; older archives lack these required paths.
+On recovery, verify Jellyfin users/libraries/playback and Seerr users, requests,
+and service integrations. Homepage includes links and HTTP reachability checks;
+no additional Vault keys are required for these entries.
 
 ### Plex Auto Languages
 
@@ -255,6 +317,7 @@ The following containers require `/mnt/media`:
 | Radarr | Movie library import and management |
 | Sonarr | Series library import and management |
 | Plex | Media library scanning and streaming |
+| Jellyfin | Media library scanning and streaming |
 | Bazarr | Media scanning and subtitle management |
 | qBittorrent | Download storage |
 
@@ -286,14 +349,14 @@ The same command installs a fresh host or updates an existing one without deleti
 | AdGuard Home | `adguardhome_version` in `roles/adguard/defaults/main.yml` | `./run.sh --limit infra_servers --tags adguard` |
 | Tailscale | `tailscale_version` in `roles/tailscale/defaults/main.yml` | `./run.sh --limit infra_servers --tags tailscale` |
 | Docker Engine and plugins | `docker_ce_version`, `docker_containerd_version`, `docker_buildx_version`, `docker_compose_version` in `roles/docker/defaults/main.yml` | `./run.sh --limit services_servers --tags docker` |
-| Plex, Radarr, Sonarr, Tautulli, Bazarr, Prowlarr | `arr_images.<service>` in `roles/arr_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags arr` |
+| Plex, Jellyfin, Seerr, Radarr, Sonarr, Tautulli, Bazarr, Prowlarr | `arr_images.<service>` in `roles/arr_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags arr` |
 | Plex Auto Languages | `arr_images.plex_auto_languages` in `roles/arr_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags arr` |
 | Gluetun and qBittorrent | `gluetun_image`, `qbittorrent_image` in `roles/downloads_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags downloads` |
 | Caddy and Cloudflare module | `caddy_version`, `caddy_cloudflare_module_version` in `roles/reverse_proxy/defaults/main.yml` | `./run.sh --limit services_servers --tags proxy` |
 | Homepage and Uptime Kuma | `homepage_image`, `uptime_kuma_image` in `roles/monitoring_stack/defaults/main.yml` | `./run.sh --limit services_servers --tags monitoring` |
 | LLVM and GCC | `llvm_version`, `gcc_version` in `group_vars/gpu_servers/vars.yml` | `./run.sh --limit gpu_servers --tags dev` |
 | NVIDIA driver and CUDA toolkit | `nvidia_driver_package`, `cuda_toolkit_version`, `cuda_toolkit_package_version` in `group_vars/gpu_servers/vars.yml` | `./run.sh --limit gpu_servers --tags cuda` |
-| Plex NVIDIA driver and Container Toolkit | `nvidia_container_driver_package`, `nvidia_container_toolkit_version` in `roles/nvidia_container/defaults/main.yml` | `./run.sh --limit services_servers --tags nvidia,arr` |
+| Plex/Jellyfin NVIDIA driver and Container Toolkit | `nvidia_container_driver_package`, `nvidia_container_toolkit_version` in `roles/nvidia_container/defaults/main.yml` | `./run.sh --limit services_servers --tags nvidia,arr` |
 | JupyterLab environment | `jupyter_python_version`, `jupyterlab_version`, `jupyter_ipykernel_version` in `group_vars/gpu_servers/vars.yml` | `./run.sh --limit gpu_servers --tags jupyter` |
 
 Docker references use a release tag and immutable digest.
@@ -315,7 +378,7 @@ The output is the complete image reference to copy into the role variable.
 The controller needs `curl`, `python3`, and `ssh`.
 
 For LinuxServer images, use its latest GitHub release to obtain the complete container tag, including the LinuxServer `-ls` revision.
-Then query the image index digest through Docker on the services VM. Set `service` to `plex`, `radarr`, `sonarr`, `tautulli`, `bazarr`, `prowlarr`, or `qbittorrent`:
+Then query the image index digest through Docker on the services VM. Set `service` to `plex`, `jellyfin`, `radarr`, `sonarr`, `tautulli`, `bazarr`, `prowlarr`, or `qbittorrent`:
 
 ```bash
 service=radarr
@@ -340,6 +403,7 @@ For non-LinuxServer images, first select and review a release tag from the upstr
 | `homepage_image` | `ghcr.io/gethomepage/homepage` | `gethomepage/homepage` GitHub releases |
 | `uptime_kuma_image` | `louislam/uptime-kuma` | `louislam/uptime-kuma` GitHub releases |
 | `arr_images.plex_auto_languages` | `remirigal/plex-auto-languages` | `RemiRigal/Plex-Auto-Languages` GitHub releases |
+| `arr_images.seerr` | `ghcr.io/seerr-team/seerr` | `seerr-team/seerr` GitHub releases |
 
 ```bash
 image=qmcgaw/gluetun

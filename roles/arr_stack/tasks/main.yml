@@ -44,11 +44,21 @@
     mode: "0755"
   loop:
     - plex
+    - jellyfin
+    - seerr
     - radarr
     - sonarr
     - tautulli
     - bazarr
     - prowlarr
+
+- name: Create Jellyfin local transcode directory outside appdata backups
+  ansible.builtin.file:
+    path: "{{ arr_jellyfin_transcode_dir }}"
+    state: directory
+    owner: "{{ dev_user }}"
+    group: "{{ dev_user }}"
+    mode: "0755"
 
 - name: Restrict Plex Auto Languages application data
   ansible.builtin.file:
@@ -102,4 +112,12 @@
   changed_when: false
   when:
     - arr_plex_nvidia_enabled | bool
+    - not ansible_check_mode
+
+- name: Verify NVIDIA GPU access inside Jellyfin
+  ansible.builtin.command:
+    argv: [docker, exec, jellyfin, nvidia-smi]
+  changed_when: false
+  when:
+    - arr_jellyfin_nvidia_enabled | bool
     - not ansible_check_mode

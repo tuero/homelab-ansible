@@ -7,6 +7,9 @@ arr_proxy_network: "{{ docker_proxy_network | default('proxy') }}"
 arr_timezone: "America/Toronto"
 
 arr_plex_nvidia_enabled: false
+arr_jellyfin_nvidia_enabled: false
+arr_jellyfin_public_url: "https://jellyfin.tuerolab.ca"
+arr_jellyfin_transcode_dir: "/srv/docker/cache/jellyfin"
 
 # Use the persistent Plex owner token already used by Homepage.
 arr_plex_auto_languages_token: "{{ vault_homepage_plex_token }}"
@@ -17,6 +20,8 @@ arr_plex_auto_languages_update_strategy: "all"
 arr_plex_claim: "{{ lookup('ansible.builtin.env', 'PLEX_CLAIM') }}"
 
 arr_images:
+  jellyfin: "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls63@sha256:649412fe26b130d0c1bb534d815f411f9cbf220f4fb4bb1d70b18d1c2a48f760"
+  seerr: "ghcr.io/seerr-team/seerr:v3.5.2@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2"
   plex_auto_languages: "remirigal/plex-auto-languages:v1.2.3@sha256:54bd9cf5d399514b8ed3052ce1d01a14375825a429653cb06da129685740889e"
   plex: lscr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls337@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
   radarr: "lscr.io/linuxserver/radarr:6.4.4.10685-ls318@sha256:adb6c09d6b729ea5e642c99cea35af72702ef476bf4763f153299ac5db9f0b4f"

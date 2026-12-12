@@ -53,6 +53,12 @@ reverse_proxy_routes:
   - host: "plex.tuerolab.ca"
     upstream: "plex:32400"
 
+  - host: "jellyfin.tuerolab.ca"
+    upstream: "jellyfin:8096"
+
+  - host: "seerr.tuerolab.ca"
+    upstream: "seerr:5055"
+
   - host: "bazarr.tuerolab.ca"
     upstream: "bazarr:6767"
 

@@ -72,6 +72,12 @@ adguardhome_dns_rewrites:
   - domain: "plex.tuerolab.ca"
     answer: "{{ homelab_ips.services }}"
 
+  - domain: "jellyfin.tuerolab.ca"
+    answer: "{{ homelab_ips.services }}"
+
+  - domain: "seerr.tuerolab.ca"
+    answer: "{{ homelab_ips.services }}"
+
   - domain: "bazarr.tuerolab.ca"
     answer: "{{ homelab_ips.services }}"
 
