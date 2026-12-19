@@ -9,6 +9,13 @@ This page covers the hypervisor layer. Guest configuration starts in
 | Keldagrim | `192.168.2.110` | `https://keldagrim.tuerolab.ca` | `https://192.168.2.110:8006` | Varrock (`101`) |
 | Prifddinas | `192.168.2.210` | `https://prifddinas.tuerolab.ca` | `https://192.168.2.210:8006` | Lumbridge (`102`), Ardougne (`103`) |
 
+| Host | CPU | Memory | GPU | Allocated to VMs |
+| --- | --- | --- | --- | --- |
+| Keldagrim | Intel Core i9-7960X (Skylake-X, 16C/32T) | 128 GiB DDR4 | RTX 3090 → Varrock | 28 of 32 threads, 112 of 128 GiB |
+| Prifddinas | Intel Core i9-10900K (10C/20T) | 32 GiB DDR4 | GTX 1660 → Ardougne | 12 of 20 threads, 20 of 32 GiB |
+
+The remaining memory on each host is headroom for Proxmox itself.
+
 The Caddy routes work on the LAN and over Tailscale. Use the direct address
 when Caddy or Ardougne is unavailable.
 
@@ -207,14 +214,14 @@ All three VMs are full clones of template `9000` on `local-lvm`.
 
 | VM | Host | VM ID | vCPU | Memory | IP |
 | --- | --- | ---: | ---: | ---: | --- |
-| GPU / Varrock | Keldagrim | `101` | 12 | 32 GiB | `192.168.2.111` |
+| GPU / Varrock | Keldagrim | `101` | 28 | 112 GiB | `192.168.2.111` |
 | Infra / Lumbridge | Prifddinas | `102` | 4 | 4 GiB | `192.168.2.211` |
 | Services / Ardougne | Prifddinas | `103` | 8 | 16 GiB | `192.168.2.212` |
 
 ```bash
 # GPU / Varrock (run on Keldagrim)
 qm clone 9000 101 --name gpu-server --full 1 --storage local-lvm
-qm set 101 --cores 12 --memory 32768
+qm set 101 --cores 28 --memory 114688
 qm set 101 --ipconfig0 "ip=192.168.2.111/24,gw=192.168.2.1"
 
 # Infra / Lumbridge (run on Prifddinas)

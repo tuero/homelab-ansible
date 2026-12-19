@@ -22,14 +22,14 @@ DNS.
 
 ## Systems and VMs
 
-| System | Inventory name | DNS name | IP | VM ID | vCPU | Memory | Purpose |
+| System | Inventory name | DNS name | IP | VM ID | CPU | Memory | Purpose |
 | --- | --- | --- | --- | --- | ---: | ---: | --- |
-| Proxmox | – | `keldagrim.tuerolab.ca` | `192.168.2.110` | – | – | – | GPU hypervisor; hosts Varrock |
-| Proxmox | – | `prifddinas.tuerolab.ca` | `192.168.2.210` | – | – | – | Infra/services hypervisor; hosts Lumbridge and Ardougne |
+| Proxmox | – | `keldagrim.tuerolab.ca` | `192.168.2.110` | – | Intel Core i9-7960X (Skylake-X, 16C/32T) | 128 GiB DDR4 | GPU hypervisor; hosts Varrock |
+| Proxmox | – | `prifddinas.tuerolab.ca` | `192.168.2.210` | – | Intel Core i9-10900K (10C/20T) | 32 GiB DDR4 | Infra/services hypervisor; hosts Lumbridge and Ardougne |
 | TrueNAS | – | `falador.tuerolab.ca` | `192.168.2.234` | – | – | – | Storage |
-| GPU VM | `gpu-server` | `varrock.tuerolab.ca` | `192.168.2.111` | `101` | 12 | 32 GiB | CUDA development and JupyterLab (RTX 3090) |
-| Infra VM | `infra` | `lumbridge.tuerolab.ca` | `192.168.2.211` | `102` | 4 | 4 GiB | DNS, subnet routing, exit node; NIC MAC `02:24:11:3C:91:94` |
-| Services VM | `services` | `ardougne.tuerolab.ca` | `192.168.2.212` | `103` | 8 | 16 GiB | Docker application services (GTX 1660) |
+| GPU VM | `gpu-server` | `varrock.tuerolab.ca` | `192.168.2.111` | `101` | 28 vCPU | 112 GiB | CUDA development and JupyterLab (RTX 3090) |
+| Infra VM | `infra` | `lumbridge.tuerolab.ca` | `192.168.2.211` | `102` | 4 vCPU | 4 GiB | DNS, subnet routing, exit node; NIC MAC `02:24:11:3C:91:94` |
+| Services VM | `services` | `ardougne.tuerolab.ca` | `192.168.2.212` | `103` | 8 vCPU | 16 GiB | Docker application services (GTX 1660) |
 
 All VMs are full clones of Cloud-Init template `9000` on `local-lvm` with static
 Cloud-Init addresses (gateway and initial DNS `192.168.2.1`). Cloud-Init creates
