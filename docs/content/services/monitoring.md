@@ -25,6 +25,7 @@ those files; Homepage is recreated when they change.
 
 | Section | Contents |
 | --- | --- |
+| Documentation | Homelab Wiki: a link to this documentation site |
 | Systems | Keldagrim, Prifddinas, Varrock, Lumbridge, Ardougne, Falador, with their IPs and links |
 | Monitoring | Uptime Kuma (status widget), Caddy (admin API widget) |
 | Infrastructure | Proxmox ×2, TrueNAS, AdGuard Home (widgets), JupyterLab |
