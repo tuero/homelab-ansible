@@ -28,9 +28,10 @@ X11 forwarding is enabled on Varrock only (`enable_x11_forwarding: true`).
 ### Side-by-side GCC
 
 GCC `gcc_version` (16.2.0) is built from source into `/usr/local` with the
-suffix `-16.2` and does **not** replace Ubuntu's `/usr/bin/gcc`. CUDA 13.3
-supports host compilers only through GCC 15, while GCC 16 is used for normal
-C/C++ work. The role:
+suffix `-16.2` and does **not** replace Ubuntu's `/usr/bin/gcc`. CUDA 13.5
+supports host compilers through GCC 16, so both work with `nvcc`. It uses
+Ubuntu's GCC unless given another one, such as with `-ccbin g++-16.2` or
+`-DCMAKE_CUDA_HOST_COMPILER=g++-16.2` in CMake. The role:
 
 - configures with `--disable-multilib --enable-languages=c,c++,fortran
   --disable-bootstrap`;

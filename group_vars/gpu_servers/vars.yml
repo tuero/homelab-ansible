@@ -41,8 +41,8 @@ miniconda_url: "https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_
 miniconda_dir: "{{ dev_home }}/miniconda3"
 
 # GCC is deliberately installed SIDE-BY-SIDE and does not replace Ubuntu's
-# /usr/bin/gcc. CUDA 13.3 supports GCC through major version 15, while GCC
-# 16.2 is useful for normal C/C++ work.
+# /usr/bin/gcc. CUDA 13.5 supports GCC through major version 16, so both work as
+# its host compiler. nvcc uses Ubuntu's by default.
 gcc_version: "16.2.0"
 gcc_short_version: "{{ gcc_version.split('.')[:2] | join('.') }}"
 gcc_src_dir: "/usr/local/src/gcc-{{ gcc_version }}"
@@ -81,13 +81,13 @@ github_public_key_path: "{{ dev_home }}/.ssh/github_ed25519.pub"
 github_populate_known_hosts: true
 
 # CUDA
-cuda_toolkit_version: "13-3"
-cuda_toolkit_package_version: "13.3.1-1"
+cuda_toolkit_version: "13-5"
+cuda_toolkit_package_version: "13.5.1-1"
 cuda_toolkit_package: "cuda-toolkit-{{ cuda_toolkit_version }}={{ cuda_toolkit_package_version }}"
 cuda_keyring_version: "1.1-1"
 # Keep the driver branch fixed while allowing OS updates to install patch releases.
-# The branch must support at least cuda_toolkit_version: CUDA 13.3.1 shipped with
-# driver 610. The nvidia_cuda role fails if the driver is too old.
+# The branch must support at least cuda_toolkit_version: CUDA 13.5 needs driver
+# 620 or newer. The nvidia_cuda role fails if the driver is too old.
 nvidia_driver_branch: "620-open"
 nvidia_driver_package: "nvidia-driver-{{ nvidia_driver_branch }}"
 # Ubuntu's prebuilt kernel modules, used instead of building them with DKMS.

@@ -127,7 +127,7 @@ done
 apt-cache policy nvidia-container-toolkit
 
 # Varrock
-apt-cache policy nvidia-driver-620-open linux-modules-nvidia-620-open-generic cuda-toolkit-13-3
+apt-cache policy nvidia-driver-620-open linux-modules-nvidia-620-open-generic cuda-toolkit-13-5
 ```
 
 The four NVIDIA Container Toolkit packages share
@@ -158,7 +158,8 @@ downgrading it. Both roles reboot the VM when the driver installation changes or
 version pin.
 
 On Varrock, the driver and toolkit pins depend on each other. The driver must
-support at least the toolkit's CUDA version (the `CUDA Version` shown by `nvidia-smi`);
+support at least the toolkit's CUDA version (shown by `nvidia-smi` as `CUDA Version`,
+or `CUDA UMD Version` on newer drivers);
 otherwise kernels can fail to launch with `the provided PTX was compiled with an
 unsupported toolchain`. A newer driver with an older toolkit is fine. The
 `nvidia_cuda` role stops with an error when the driver is too old.
@@ -171,7 +172,7 @@ unsupported toolchain`. A newer driver with an older toolkit is fine. The
 
 The driver must always support the toolkit's CUDA version or newer. Skipping
 releases is fine; update for a needed feature, fix, or hardware support. The
-examples use CUDA 13.4; substitute the target version.
+examples move from CUDA 13.5 to 13.6; substitute the target version.
 
 ### 1. Check compatibility
 
@@ -180,7 +181,7 @@ target toolkit supports:
 
 - [ ] an available driver branch (note the driver version listed for the toolkit)
 - [ ] Varrock's Ubuntu release
-- [ ] Ubuntu's default GCC (`/usr/bin/gcc --version`), not the side-by-side GCC
+- [ ] Ubuntu's default GCC (`/usr/bin/gcc --version`), and ideally the side-by-side GCC
 - [ ] the RTX 3090 (Ampere, `sm_86`)
 
 For a new major version, also check for removed APIs and wait until the
@@ -193,7 +194,7 @@ On Varrock:
 ```bash
 sudo apt update
 nvidia-smi | grep CUDA                # newest CUDA the current driver supports
-apt-cache madison cuda-toolkit-13-4   # exact toolkit package version
+apt-cache madison cuda-toolkit-13-6   # exact toolkit package version
 ubuntu-drivers devices                # driver branches Ubuntu offers
 ```
 
@@ -215,7 +216,7 @@ In `group_vars/gpu_servers/vars.yml`:
 
 | Variable | Value |
 | --- | --- |
-| `cuda_toolkit_version` | Major and minor with a hyphen, such as `13-4` |
+| `cuda_toolkit_version` | Major and minor with a hyphen, such as `13-6` |
 | `cuda_toolkit_package_version` | Copied exactly from `apt-cache madison` |
 | `nvidia_driver_branch` | Changed only if the current driver is too old |
 
@@ -224,7 +225,7 @@ versions mentioned in that file's comments, this page, and the
 [GPU VM](../services/gpu.md) page:
 
 ```bash
-grep -rnE "13[.-]3|620-open" group_vars/gpu_servers docs/content   # old versions
+grep -rnE "13[.-]5|620-open" group_vars/gpu_servers docs/content   # old versions
 ```
 
 ### 4. Back up and apply
@@ -264,5 +265,5 @@ Once the new version works, preview removing the old toolkit, and read the
 package list before running it without `-s`:
 
 ```bash
-apt-get -s autoremove --purge cuda-toolkit-13-3
+apt-get -s autoremove --purge cuda-toolkit-13-5
 ```
