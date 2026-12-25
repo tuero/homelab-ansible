@@ -16,7 +16,8 @@ The shared, encrypted Vault is `group_vars/all/vault.yml`. Because it lives in
 | `vault_pia_username` | `downloads_stack` | PIA OpenVPN username |
 | `vault_pia_password` | `downloads_stack` | PIA OpenVPN password |
 | `vault_cloudflare_api_token` | `reverse_proxy` | Cloudflare token (`Zone:Read`, `DNS:Edit` on `tuerolab.ca`) |
-| `vault_homepage_plex_token` | Homepage, Plex Auto Languages | Persistent Plex owner `X-Plex-Token` (not a claim token) |
+| `vault_homepage_plex_token` | Homepage | Persistent Plex owner `X-Plex-Token` (not a claim token) |
+| `vault_plex_auto_languages_token` | Plex Auto Languages | Dedicated plex.tv device token; never the server's own token |
 | `vault_homepage_jellyfin_token` | Homepage | Jellyfin API key for the widget |
 | `vault_homepage_seer_token` | Homepage | Seerr API key for the widget |
 | `vault_homepage_radarr_api_key` | Homepage | Radarr API key |

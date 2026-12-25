@@ -11,8 +11,10 @@ arr_jellyfin_nvidia_enabled: false
 arr_jellyfin_public_url: "https://jellyfin.tuerolab.ca"
 arr_jellyfin_transcode_dir: "/srv/docker/cache/jellyfin"
 
-# Use the persistent Plex owner token already used by Homepage.
-arr_plex_auto_languages_token: "{{ vault_homepage_plex_token }}"
+# Dedicated plex.tv device token. Never reuse the server's own token
+# (vault_homepage_plex_token): plex.tv would rewrite the server's device record
+# as a "controller" and Plex apps would stop listing the server.
+arr_plex_auto_languages_token: "{{ vault_plex_auto_languages_token }}"
 arr_plex_auto_languages_update_level: "show"
 arr_plex_auto_languages_update_strategy: "all"
 

@@ -183,9 +183,32 @@ show's other episodes, per user — for example Japanese audio with English
 subtitles across an anime series. It only selects tracks that already exist; it
 does not download subtitles or modify files.
 
-It authenticates with `vault_homepage_plex_token`, the persistent Plex server
-owner's `X-Plex-Token` (not a claim token). Override
-`arr_plex_auto_languages_token` to use a different Vault variable.
+It authenticates with `vault_plex_auto_languages_token`, a dedicated plex.tv
+device token for the server owner's account (not a claim token).
+
+!!! warning "Do not reuse the server's token"
+    plex.tv ties every token to one device. Plex Auto Languages calls plex.tv,
+    so if it used the server's own `PlexOnlineToken` (the value of
+    `vault_homepage_plex_token`), plex.tv would rewrite the server's device
+    record as a `controller`. Plex Web and the apps would then stop listing
+    the server after sign-in. Homepage only talks to Plex directly, so it can
+    keep the server token.
+
+To create the dedicated token, request a PIN with its own client identifier,
+approve it, then read the token:
+
+```bash
+CID="plex-auto-languages-$(uuidgen | tr A-Z a-z)"
+curl -s -X POST 'https://plex.tv/api/v2/pins?strong=true' \
+  -H 'Accept: application/json' -H 'X-Plex-Product: Plex Auto Languages' \
+  -H "X-Plex-Client-Identifier: $CID"
+# Open https://app.plex.tv/auth#?clientID=$CID&code=<code> and sign in, then:
+curl -s "https://plex.tv/api/v2/pins/<id>" \
+  -H 'Accept: application/json' -H "X-Plex-Client-Identifier: $CID"
+```
+
+Put the returned `authToken` in the Vault as `vault_plex_auto_languages_token`.
+It then appears under plex.tv **Authorized Devices** as *Plex Auto Languages*.
 
 | Setting | Default | Alternatives |
 | --- | --- | --- |

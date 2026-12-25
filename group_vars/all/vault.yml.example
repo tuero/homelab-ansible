@@ -20,9 +20,13 @@ vault_github_public_key: "ssh-ed25519 REPLACE_ME gpu-server-github"
 # Jupyter Server password hash used only by the GPU VM.
 vault_jupyter_password_hash: "REPLACE_ME"
 
-# Persistent Plex owner X-Plex-Token for Homepage and Plex Auto Languages.
+# Persistent Plex owner X-Plex-Token for Homepage.
 # This is not the short-lived PLEX_CLAIM token.
 vault_homepage_plex_token: "REPLACE_ME"
+
+# Dedicated plex.tv device token for Plex Auto Languages (see docs, media.md).
+# Must differ from vault_homepage_plex_token.
+vault_plex_auto_languages_token: "REPLACE_ME"
 
 # Tautulli Settings > Web Interface > API key for the Homepage widget.
 vault_homepage_tautulli_api_key: "REPLACE_ME"
