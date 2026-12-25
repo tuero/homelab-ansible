@@ -21,9 +21,11 @@
     state: present
     update_cache: true
 
-- name: Install requested NVIDIA driver
+- name: Install requested NVIDIA driver and prebuilt kernel modules
   ansible.builtin.apt:
-    name: "{{ nvidia_driver_package }}"
+    name:
+      - "{{ nvidia_driver_package }}"
+      - "{{ nvidia_kernel_modules_package }}"
     state: present
     update_cache: true
   register: nvidia_driver_install
@@ -40,7 +42,23 @@
 
 - name: Verify NVIDIA driver after reboot
   ansible.builtin.command: nvidia-smi
+  register: nvidia_smi
   changed_when: false
+  check_mode: false
+
+- name: Require a driver that supports the pinned CUDA toolkit
+  ansible.builtin.assert:
+    that:
+      - nvidia_driver_cuda_version is version(nvidia_required_cuda_version, '>=')
+    fail_msg: >-
+      The NVIDIA driver supports CUDA {{ nvidia_driver_cuda_version }}, but the pinned
+      toolkit is CUDA {{ nvidia_required_cuda_version }}. Update nvidia_driver_branch or
+      cuda_toolkit_version. A reported version of 0 means it could not be read from nvidia-smi.
+  vars:
+    nvidia_driver_cuda_version: >-
+      {{ (nvidia_smi.stdout | regex_findall('CUDA[A-Za-z ]*Version *: *([0-9]+[.][0-9]+)') + ['0']) | first }}
+    nvidia_required_cuda_version: "{{ cuda_toolkit_version | replace('-', '.') }}"
+  when: not ansible_check_mode
 
 - name: Download NVIDIA CUDA repository keyring
   ansible.builtin.get_url:
@@ -60,6 +78,24 @@
     allow_downgrade: true
     update_cache: true
 
+# Toolkits install side by side, and the newest one wins by default. Select the
+# pinned one explicitly so that reverting the pin also switches back.
+- name: Read the active CUDA toolkit
+  ansible.builtin.command: readlink -f /usr/local/cuda
+  register: cuda_active_toolkit
+  changed_when: false
+  check_mode: false
+
+- name: Make the pinned CUDA toolkit active
+  ansible.builtin.command:
+    argv:
+      - update-alternatives
+      - --set
+      - cuda
+      - "/usr/local/cuda-{{ cuda_toolkit_version | replace('-', '.') }}"
+  when: cuda_active_toolkit.stdout != "/usr/local/cuda-" ~ (cuda_toolkit_version | replace('-', '.'))
+  changed_when: true
+
 - name: Add CUDA to interactive shell PATH
   ansible.builtin.copy:
     dest: /etc/profile.d/cuda.sh
@@ -74,6 +110,16 @@
           export LD_LIBRARY_PATH=/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
       fi
 
-- name: Verify nvcc
+- name: Read nvcc version
   ansible.builtin.command: /usr/local/cuda/bin/nvcc --version
+  register: cuda_nvcc
   changed_when: false
+
+- name: Verify nvcc matches the pinned CUDA toolkit
+  ansible.builtin.assert:
+    that:
+      - ("release " ~ (cuda_toolkit_version | replace('-', '.')) ~ ",") in cuda_nvcc.stdout
+    fail_msg: >-
+      /usr/local/cuda/bin/nvcc is not CUDA {{ cuda_toolkit_version | replace('-', '.') }}:
+      {{ cuda_nvcc.stdout }}
+  when: not ansible_check_mode

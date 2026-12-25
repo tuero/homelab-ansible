@@ -25,7 +25,7 @@ deleting persistent application data.
 | Homepage and Uptime Kuma | `homepage_image`, `uptime_kuma_image` (`roles/monitoring_stack/defaults`) | `./run.sh --limit services_servers --tags monitoring` |
 | Plex/Jellyfin NVIDIA driver and Container Toolkit | `nvidia_container_driver_package`, `nvidia_container_toolkit_version` (`roles/nvidia_container/defaults`) | `./run.sh --limit services_servers --tags nvidia,arr` |
 | LLVM and GCC | `llvm_version`, `gcc_version` (`group_vars/gpu_servers`) | `./run.sh --limit gpu_servers --tags dev` |
-| NVIDIA driver and CUDA toolkit | `nvidia_driver_package`, `cuda_toolkit_version`, `cuda_toolkit_package_version` (`group_vars/gpu_servers`) | `./run.sh --limit gpu_servers --tags cuda` |
+| NVIDIA driver and CUDA toolkit | `nvidia_driver_branch`, `cuda_toolkit_version`, `cuda_toolkit_package_version` (`group_vars/gpu_servers`) | `./run.sh --limit gpu_servers --tags cuda` |
 | JupyterLab environment | `jupyter_python_version`, `jupyterlab_version`, `jupyter_ipykernel_version` (`group_vars/gpu_servers`) | `./run.sh --limit gpu_servers --tags jupyter` |
 
 ## Container Images
@@ -127,7 +127,7 @@ done
 apt-cache policy nvidia-container-toolkit
 
 # Varrock
-apt-cache policy nvidia-driver-595-open cuda-toolkit-13-3
+apt-cache policy nvidia-driver-620-open linux-modules-nvidia-620-open-generic cuda-toolkit-13-3
 ```
 
 The four NVIDIA Container Toolkit packages share
@@ -149,14 +149,120 @@ configured before APT can discover its candidate version.
 
 ### NVIDIA drivers
 
-`nvidia_driver_package` (Varrock) and `nvidia_container_driver_package`
-(Ardougne) fix the driver **branch** (`nvidia-driver-595-open`) without pinning
-a patch release. OS upgrades can install newer patches within the branch, and
-the roles accept an installed version rather than downgrading it. Both roles
-reboot the VM when the driver installation changes or
+`nvidia_driver_branch` (Varrock, `620-open`) and
+`nvidia_container_driver_package` (Ardougne, `nvidia-driver-595-open`) fix the
+driver **branch** without pinning a patch release. OS upgrades can install newer
+patches within the branch, and the roles accept an installed version rather than
+downgrading it. Both roles reboot the VM when the driver installation changes or
 `/var/run/reboot-required` exists. The CUDA toolkit keeps its exact package
 version pin.
+
+On Varrock, the driver and toolkit pins depend on each other. The driver must
+support at least the toolkit's CUDA version (the `CUDA Version` shown by `nvidia-smi`);
+otherwise kernels can fail to launch with `the provided PTX was compiled with an
+unsupported toolchain`. A newer driver with an older toolkit is fine. The
+`nvidia_cuda` role stops with an error when the driver is too old.
 
 !!! tip
     Package repositories eventually drop old versions. Take a Proxmox VM backup
     before changing host packages or drivers.
+
+## Updating CUDA on Varrock
+
+The driver must always support the toolkit's CUDA version or newer. Skipping
+releases is fine; update for a needed feature, fix, or hardware support. The
+examples use CUDA 13.4; substitute the target version.
+
+### 1. Check compatibility
+
+In NVIDIA's CUDA release notes and Linux installation guide, confirm that the
+target toolkit supports:
+
+- [ ] an available driver branch (note the driver version listed for the toolkit)
+- [ ] Varrock's Ubuntu release
+- [ ] Ubuntu's default GCC (`/usr/bin/gcc --version`), not the side-by-side GCC
+- [ ] the RTX 3090 (Ampere, `sm_86`)
+
+For a new major version, also check for removed APIs and wait until the
+libraries in use support it.
+
+### 2. Find the package versions
+
+On Varrock:
+
+```bash
+sudo apt update
+nvidia-smi | grep CUDA                # newest CUDA the current driver supports
+apt-cache madison cuda-toolkit-13-4   # exact toolkit package version
+ubuntu-drivers devices                # driver branches Ubuntu offers
+```
+
+Keep the current driver branch if it already supports the target version.
+Otherwise choose a newer `-open` branch, confirm that both packages exist, and
+preview the change:
+
+```bash
+branch=620-open
+apt-cache policy "nvidia-driver-${branch}" "linux-modules-nvidia-${branch}-generic"
+apt-get -s install "nvidia-driver-${branch}" "linux-modules-nvidia-${branch}-generic"
+```
+
+The modules package can also install a newer kernel.
+
+### 3. Update the pins
+
+In `group_vars/gpu_servers/vars.yml`:
+
+| Variable | Value |
+| --- | --- |
+| `cuda_toolkit_version` | Major and minor with a hyphen, such as `13-4` |
+| `cuda_toolkit_package_version` | Copied exactly from `apt-cache madison` |
+| `nvidia_driver_branch` | Changed only if the current driver is too old |
+
+Add the Ubuntu release to `cuda_distro_map` if it is new. Then update the
+versions mentioned in that file's comments, this page, and the
+[GPU VM](../services/gpu.md) page:
+
+```bash
+grep -rnE "13[.-]3|620-open" group_vars/gpu_servers docs/content   # old versions
+```
+
+### 4. Back up and apply
+
+Commit the pins, take a Proxmox backup of VM `101`, and save open work: the run
+reboots Varrock if the driver changes or a reboot is pending.
+
+```bash
+./run.sh --limit gpu_servers --tags cuda
+```
+
+The role installs the driver, reboots if needed, checks that the driver supports
+the toolkit, and only then installs the toolkit and makes it active.
+
+### 5. Verify
+
+In a new shell on Varrock:
+
+```bash
+nvidia-smi
+nvcc --version
+readlink -f /usr/local/cuda
+```
+
+Rebuild CUDA projects in fresh build directories, because CMake caches the old
+compiler details, and run a program that launches a kernel and checks for CUDA
+errors. `nvidia-smi` and `nvcc` can both work while kernel launches fail.
+
+### Roll back or clean up
+
+The previous toolkit stays installed in `/usr/local/cuda-<version>`. To roll
+back, revert the pin commit and run the same command; the role makes the pinned
+toolkit active again. Reverting `nvidia_driver_branch` also reinstalls the old
+driver branch and reboots. If Varrock does not come back, restore the VM backup.
+
+Once the new version works, preview removing the old toolkit, and read the
+package list before running it without `-s`:
+
+```bash
+apt-get -s autoremove --purge cuda-toolkit-13-3
+```

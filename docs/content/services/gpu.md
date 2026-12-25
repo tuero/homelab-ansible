@@ -43,12 +43,16 @@ It rebuilds only when `/usr/local/bin/gcc-16.2 -dumpfullversion` differs from
 
 ## NVIDIA Driver and CUDA (`nvidia`, `cuda`)
 
-The `nvidia_cuda` role installs `nvidia_driver_package`
-(`nvidia-driver-595-open`), reboots when the driver changes or a reboot is
-pending, verifies `nvidia-smi`, adds NVIDIA's CUDA repository for the Ubuntu
-release (`cuda_distro_map`), installs the pinned CUDA toolkit, adds
-`/usr/local/cuda/bin` and `lib64` to `/etc/profile.d/cuda.sh`, and verifies
-`nvcc`.
+The `nvidia_cuda` role installs the `nvidia_driver_branch` driver
+(`nvidia-driver-620-open`) with Ubuntu's prebuilt kernel modules, reboots when
+the driver changes or a reboot is pending, verifies `nvidia-smi`, fails if the
+driver does not support the pinned CUDA toolkit version, adds NVIDIA's CUDA
+repository for the Ubuntu release (`cuda_distro_map`), installs the pinned CUDA toolkit, adds
+`/usr/local/cuda/bin` and `lib64` to `/etc/profile.d/cuda.sh`, points
+`/usr/local/cuda` at the pinned toolkit, and verifies that `nvcc` matches it.
+
+To move to a new CUDA release, follow
+[Updating CUDA on Varrock](../ansible/updating-pins.md#updating-cuda-on-varrock).
 
 Supporting a new Ubuntu release requires adding it to `cuda_distro_map` after
 confirming the CUDA toolkit supports it.

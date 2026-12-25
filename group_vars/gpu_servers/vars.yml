@@ -86,7 +86,12 @@ cuda_toolkit_package_version: "13.3.1-1"
 cuda_toolkit_package: "cuda-toolkit-{{ cuda_toolkit_version }}={{ cuda_toolkit_package_version }}"
 cuda_keyring_version: "1.1-1"
 # Keep the driver branch fixed while allowing OS updates to install patch releases.
-nvidia_driver_package: "nvidia-driver-595-open"
+# The branch must support at least cuda_toolkit_version: CUDA 13.3.1 shipped with
+# driver 610. The nvidia_cuda role fails if the driver is too old.
+nvidia_driver_branch: "620-open"
+nvidia_driver_package: "nvidia-driver-{{ nvidia_driver_branch }}"
+# Ubuntu's prebuilt kernel modules, used instead of building them with DKMS.
+nvidia_kernel_modules_package: "linux-modules-nvidia-{{ nvidia_driver_branch }}-generic"
 
 cuda_distro_map:
   "22.04": "ubuntu2204"
