@@ -10,6 +10,7 @@ timezone: America/Toronto
 # Ansible can make its first connection.
 inbound_ssh_public_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3isfSQVZ7YnrJit6O482VDy84JGcnh6HAovdzRWQwe windows11-workstation"
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILj6L7g29byKfioVfZsjunfEYnMQJVRy0RgXvg/+A3VT termius"
 
 # Small package set appropriate for every Ubuntu VM. Development-only
 # packages stay in group_vars/gpu_servers/vars.yml.
