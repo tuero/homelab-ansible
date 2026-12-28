@@ -33,6 +33,21 @@ services:
     restart: unless-stopped
 
 
+  cloudflared:
+    image: "{{ cloudflared_image }}"
+    container_name: cloudflared
+    command: tunnel --no-autoupdate run
+
+    env_file:
+      - path: ./cloudflared.env
+        format: raw
+
+    networks:
+      - {{ reverse_proxy_network }}
+
+    restart: unless-stopped
+
+
 networks:
   {{ reverse_proxy_network }}:
     external: true

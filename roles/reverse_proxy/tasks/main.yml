@@ -7,6 +7,14 @@
     fail_msg: "Cloudflare API token must be defined in group_vars/all/vault.yml"
   no_log: true
 
+- name: Require Cloudflare Tunnel token
+  ansible.builtin.assert:
+    that:
+      - vault_cloudflare_tunnel_token is defined
+      - vault_cloudflare_tunnel_token | length > 0
+    fail_msg: "Cloudflare Tunnel token must be defined in group_vars/all/vault.yml"
+  no_log: true
+
 - name: Create reverse proxy compose directory
   ansible.builtin.file:
     path: "{{ reverse_proxy_dir }}"
@@ -30,6 +38,15 @@
   ansible.builtin.template:
     src: cloudflare.env.j2
     dest: "{{ reverse_proxy_dir }}/cloudflare.env"
+    owner: "{{ dev_user }}"
+    group: "{{ dev_user }}"
+    mode: "0600"
+  no_log: true
+
+- name: Install Cloudflare Tunnel environment file
+  ansible.builtin.template:
+    src: cloudflared.env.j2
+    dest: "{{ reverse_proxy_dir }}/cloudflared.env"
     owner: "{{ dev_user }}"
     group: "{{ dev_user }}"
     mode: "0600"

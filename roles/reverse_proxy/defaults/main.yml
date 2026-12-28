@@ -8,6 +8,10 @@ caddy_version: "2.11.4"
 caddy_cloudflare_module_version: "v0.2.4"
 caddy_image: "tuerolab-caddy:{{ caddy_version }}-cloudflare"
 
+# Cloudflare Tunnel connector for public access. Public hostnames are managed
+# in the Cloudflare dashboard, not in reverse_proxy_routes.
+cloudflared_image: "cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4"
+
 reverse_proxy_routes:
   # Proxmox uses its self-signed HTTPS listener on the hypervisor.
   - host: "keldagrim.tuerolab.ca"

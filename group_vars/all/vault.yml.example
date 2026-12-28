@@ -20,6 +20,9 @@ vault_github_public_key: "ssh-ed25519 REPLACE_ME gpu-server-github"
 # Jupyter Server password hash used only by the GPU VM.
 vault_jupyter_password_hash: "REPLACE_ME"
 
+# Cloudflare Tunnel token for cloudflared (not the Caddy DNS API token).
+vault_cloudflare_tunnel_token: "REPLACE_ME"
+
 # Persistent Plex owner X-Plex-Token for Homepage.
 # This is not the short-lived PLEX_CLAIM token.
 vault_homepage_plex_token: "REPLACE_ME"

@@ -71,6 +71,7 @@ All hosts connect as SSH user `tuero`.
 | qBittorrent | Ardougne | `https://qbittorrent.tuerolab.ca` | `8080/TCP` via Gluetun | `downloads` project |
 | Gluetun | Ardougne | – | qBittorrent's network namespace | `downloads` project |
 | Caddy | Ardougne | routes above | `80/TCP`, `443/TCP+UDP` | `reverse-proxy` project |
+| cloudflared | Ardougne | – (background) | none | `reverse-proxy` project; Cloudflare Tunnel |
 
 Direct Docker ports are published on Ardougne and are not restricted by a host
 firewall from this repository. Prefer the HTTPS names for normal access.

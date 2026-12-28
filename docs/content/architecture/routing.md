@@ -188,6 +188,20 @@ Selecting Lumbridge as an exit node sends general Internet traffic through it.
 Split DNS lets `tuerolab.ca` names work remotely without the exit node, as long
 as the subnet route is approved and active.
 
+## Public Internet Flow
+
+Only hostnames published on the Cloudflare Tunnel are reachable without the LAN
+or Tailscale. Currently that is `seerr.tuerolab.ca`.
+
+```text
+Internet client -> Cloudflare edge (HTTPS) -> tunnel -> cloudflared -> seerr:5055
+```
+
+`cloudflared` on Ardougne makes outbound connections only, so the modem forwards
+no ports. This path bypasses Caddy, while LAN and Tailscale clients still get
+`192.168.2.212` from AdGuard and use Caddy. See
+[Reverse Proxy › Public Access](../services/reverse-proxy.md#public-access-cloudflare-tunnel).
+
 ## HTTPS and Certificates
 
 Caddy uses Cloudflare DNS-01 validation to obtain Let's Encrypt certificates, so

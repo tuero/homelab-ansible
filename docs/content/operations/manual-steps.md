@@ -71,5 +71,8 @@ repeat these after a [restore](recovery.md#recover-a-fresh-services-vm).
   VMs and the controller.
 - Create or rotate the Cloudflare API token with `Zone:Read` and `DNS:Edit` for
   `tuerolab.ca`.
+- Create the Cloudflare Tunnel and its public hostnames, and store its token in
+  the Vault ([Public Access](../services/reverse-proxy.md#public-access-cloudflare-tunnel)).
+  The tunnel lives in Cloudflare, so a VM rebuild does not repeat this.
 - Keep PIA, TrueNAS, AdGuard, GitHub SSH, Jupyter, and Homepage widget
   credentials in the [Vault](../ansible/vault.md).

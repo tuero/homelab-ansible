@@ -22,6 +22,7 @@ deleting persistent application data.
 | Plex, Jellyfin, Seerr, Radarr, Sonarr, Tautulli, Bazarr, Prowlarr, Plex Auto Languages | `arr_images.<service>` (`roles/arr_stack/defaults`) | `./run.sh --limit services_servers --tags arr` |
 | Gluetun and qBittorrent | `gluetun_image`, `qbittorrent_image` (`roles/downloads_stack/defaults`) | `./run.sh --limit services_servers --tags downloads` |
 | Caddy and Cloudflare module | `caddy_version`, `caddy_cloudflare_module_version` (`roles/reverse_proxy/defaults`) | `./run.sh --limit services_servers --tags proxy` |
+| cloudflared | `cloudflared_image` (`roles/reverse_proxy/defaults`) | `./run.sh --limit services_servers --tags proxy` |
 | Homepage and Uptime Kuma | `homepage_image`, `uptime_kuma_image` (`roles/monitoring_stack/defaults`) | `./run.sh --limit services_servers --tags monitoring` |
 | Plex/Jellyfin NVIDIA driver and Container Toolkit | `nvidia_container_driver_package`, `nvidia_container_toolkit_version` (`roles/nvidia_container/defaults`) | `./run.sh --limit services_servers --tags nvidia,arr` |
 | LLVM and GCC | `llvm_version`, `gcc_version` (`group_vars/gpu_servers`) | `./run.sh --limit gpu_servers --tags dev` |
@@ -76,6 +77,7 @@ Choose and review a release tag upstream, then resolve that exact tag (never
 | `gluetun_image` | `qmcgaw/gluetun` | `qdm12/gluetun` GitHub releases |
 | `homepage_image` | `ghcr.io/gethomepage/homepage` | `gethomepage/homepage` GitHub releases |
 | `uptime_kuma_image` | `louislam/uptime-kuma` | `louislam/uptime-kuma` GitHub releases |
+| `cloudflared_image` | `cloudflare/cloudflared` | `cloudflare/cloudflared` GitHub releases |
 | `arr_images.plex_auto_languages` | `remirigal/plex-auto-languages` | `RemiRigal/Plex-Auto-Languages` GitHub releases |
 | `arr_images.seerr` | `ghcr.io/seerr-team/seerr` | `seerr-team/seerr` GitHub releases |
 

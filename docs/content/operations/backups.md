@@ -89,7 +89,7 @@ new backup.
 ### What is *not* in the archive
 
 Compose files, generated `.env` files (`plex.env`, `pia.env`,
-`cloudflare.env`), Docker images, `/mnt/media`, Jellyfin's transcode cache, and
+`cloudflare.env`, `cloudflared.env`), Docker images, `/mnt/media`, Jellyfin's transcode cache, and
 host configuration. Compose and env files are regenerated from Ansible and the
 Vault. The share is root-only because the archive contains application secrets.
 
