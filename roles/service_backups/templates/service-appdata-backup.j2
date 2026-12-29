@@ -172,6 +172,7 @@ tar \
   --acls \
   --xattrs \
   --xattrs-include='*' \
+  --exclude="./.archive-${BACKUP_ID}" \
   --directory "$STAGING_ROOT" \
   .
 
