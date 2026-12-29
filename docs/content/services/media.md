@@ -39,7 +39,8 @@ container name or LAN address, so list both. For Radarr:
 radarr, radarr.tuerolab.ca, ardougne.tuerolab.ca, 192.168.2.212
 ```
 
-Use the matching names for Prowlarr. The setting lives in each app's
+Use the matching names for Prowlarr and Sonarr. Sonarr 4 still accepts `0.0.0.0`,
+but a later version may not. The setting lives in each app's
 `config.xml`, so the appdata archive includes it.
 
 ## Adding Media Services to an Existing Lab

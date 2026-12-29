@@ -70,7 +70,8 @@ Set it up once:
    query string) into `vault_backup_push_token`.
 3. Run `./run.sh --limit services_servers --tags backups`.
 
-Without the token, backups run but send no alerts. Uptime Kuma runs on the same
+Recreating the monitor changes its token, so repeat steps 2 and 3 afterwards.
+Without a valid token, backups run but send no alerts. Uptime Kuma runs on the same
 VM, so it cannot alert while Ardougne itself is down.
 
 ### Layout
