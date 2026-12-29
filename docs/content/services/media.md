@@ -30,18 +30,20 @@ are created in their web UIs and preserved in appdata.
 
 ### Allowed Hosts
 
-Radarr 7 and Prowlarr 3 answer `400 Bad Request` to any host name or address
-missing from **Settings › General › Allowed Hosts**, and ignore `0.0.0.0` there.
-Uptime Kuma, Homepage, Seerr, Bazarr, and the apps themselves connect by
-container name or LAN address, so list both. For Radarr:
+Radarr, Sonarr, and Prowlarr only answer requests for the host names and
+addresses listed in **Settings › General › Allowed Hosts**. Anything else gets
+`400 Bad Request`. Uptime Kuma, Homepage, Seerr, Bazarr, and the apps themselves
+connect by container name or LAN address, so list those as well as the public
+name:
 
-```text
-radarr, radarr.tuerolab.ca, ardougne.tuerolab.ca, 192.168.2.212
-```
+| App | Allowed Hosts |
+| --- | --- |
+| Radarr | `radarr, radarr.tuerolab.ca, ardougne.tuerolab.ca, 192.168.2.212` |
+| Sonarr | `sonarr, sonarr.tuerolab.ca, ardougne.tuerolab.ca, 192.168.2.212` |
+| Prowlarr | `prowlarr, prowlarr.tuerolab.ca, ardougne.tuerolab.ca, 192.168.2.212` |
 
-Use the matching names for Prowlarr and Sonarr. Sonarr 4 still accepts `0.0.0.0`,
-but a later version may not. The setting lives in each app's
-`config.xml`, so the appdata archive includes it.
+Do not use `0.0.0.0` to allow everything: Radarr 7 and Prowlarr 3 ignore it. The
+setting lives in each app's `config.xml`, so the appdata archive includes it.
 
 ## Adding Media Services to an Existing Lab
 
