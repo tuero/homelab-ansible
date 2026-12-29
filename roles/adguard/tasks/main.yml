@@ -146,6 +146,34 @@
     timeout: 30
 
 #
+# DNS settings
+#
+
+- name: Read AdGuard Home DNS settings
+  ansible.builtin.uri:
+    url: "http://{{ adguardhome_bind_ip }}:{{ adguardhome_web_port }}/control/dns_info"
+    user: "{{ adguardhome_admin_username }}"
+    password: "{{ vault_adguard_password }}"
+    force_basic_auth: true
+  register: adguardhome_dns_info
+  no_log: true
+
+- name: Set AdGuard Home DNS rate limit
+  ansible.builtin.uri:
+    url: "http://{{ adguardhome_bind_ip }}:{{ adguardhome_web_port }}/control/dns_config"
+    method: POST
+    user: "{{ adguardhome_admin_username }}"
+    password: "{{ vault_adguard_password }}"
+    force_basic_auth: true
+    body_format: json
+    body:
+      ratelimit: "{{ adguardhome_ratelimit | int }}"
+    status_code: 200
+  when: adguardhome_dns_info.json.ratelimit | int != adguardhome_ratelimit | int
+  changed_when: true
+  no_log: true
+
+#
 # DNS rewrites
 #
 

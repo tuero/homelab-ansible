@@ -19,6 +19,11 @@ adguardhome_web_port: 3001
 
 adguardhome_dns_port: 53
 
+# Lookups per second, shared by each /24 network rather than per device, so
+# AdGuard's default of 20 drops queries on a home LAN. 0 turns the limit off,
+# which is safe only while DNS is not reachable from the internet.
+adguardhome_ratelimit: 0
+
 adguardhome_admin_username: "tuero"
 
 adguardhome_dns_rewrites: []

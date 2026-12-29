@@ -60,6 +60,9 @@ The `adguard` role:
   it is set (see [Network Configuration](../ansible/network.md#changing-an-address)).
 - Sends `adguardhome_dns_rewrites` to AdGuard's `set_rules` API as
   `||<domain>^$dnsrewrite=NOERROR;A;<ip>` rules.
+- Sets the DNS rate limit to `adguardhome_ratelimit` (`0`, off). AdGuard's
+  default of 20 lookups a second is shared by the whole LAN, so busy pages would
+  lose queries. Keep DNS unreachable from the internet while it is off.
 
 !!! warning "Custom filtering rules are Ansible-owned"
     `set_rules` replaces the entire custom rule list. A role run removes any
