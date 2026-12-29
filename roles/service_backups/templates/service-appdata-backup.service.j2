@@ -7,6 +7,11 @@ Requires=docker.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/service-appdata-backup
+{% if service_backup_push_token | length > 0 %}
+# The leading "-" keeps a failed notification from failing the backup.
+ExecStopPost=-/usr/local/sbin/service-appdata-backup-notify
+TimeoutStopSec=4min
+{% endif %}
 Nice=10
 IOSchedulingClass=best-effort
 IOSchedulingPriority=7

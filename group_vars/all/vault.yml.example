@@ -33,3 +33,7 @@ vault_plex_auto_languages_token: "REPLACE_ME"
 
 # Tautulli Settings > Web Interface > API key for the Homepage widget.
 vault_homepage_tautulli_api_key: "REPLACE_ME"
+
+# Token from the Push URL of the "Appdata backup" monitor in Uptime Kuma: only
+# the part after /api/push/, without the query string (see docs, backups.md).
+vault_backup_push_token: "REPLACE_ME"

@@ -73,11 +73,14 @@ On a blank deployment:
     `host.docker.internal:8080` reaches qBittorrent through Gluetun's published
     port; the last two monitor AdGuard and JupyterLab on their VMs.
 
-3. In **Settings › Notifications**, add a Discord notification with the webhook
-   URL, test it, and attach it to the monitors. The webhook lives in appdata;
-   treat it as a secret.
+3. In **Settings › Notifications**, add Pushover and Discord notifications, test
+   them, and attach them to the monitors. Their keys and webhook live in appdata;
+   treat them as secrets.
 4. Tune intervals, accepted status codes, and thresholds. For endpoints that
    redirect, accept the appropriate `3xx` or monitor a direct endpoint.
+
+A push monitor also reports nightly backup results; see
+[Failure alerts](../operations/backups.md#failure-alerts).
 
 The Homepage Uptime Kuma widget reads the status page with slug `default`.
 

@@ -42,3 +42,12 @@ service_backup_compose_projects:
 
 # Daily at 4:30 AM, using the timezone configured by the common role.
 service_backup_on_calendar: "*-*-* 04:30:00"
+
+# Uptime Kuma push monitor that receives the result of every backup. Leave the
+# token empty to disable notifications.
+service_backup_push_host: "status.tuerolab.ca"
+service_backup_push_base_url: "https://{{ service_backup_push_host }}/api/push"
+# Ardougne does not use the LAN DNS, so connect to Caddy by address. Caddy
+# rejects loopback; use the LAN address.
+service_backup_push_address: "{{ homelab_ips.services }}"
+service_backup_push_token: "{{ vault_backup_push_token | default('') }}"

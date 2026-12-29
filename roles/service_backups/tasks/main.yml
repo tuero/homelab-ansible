@@ -2,6 +2,7 @@
 - name: Install backup dependencies
   ansible.builtin.apt:
     name:
+      - curl
       - rsync
       - tar
       - util-linux
@@ -44,6 +45,17 @@
     group: root
     mode: "0755"
   become: true
+
+- name: Install appdata backup notification script
+  ansible.builtin.template:
+    src: service-appdata-backup-notify.j2
+    dest: /usr/local/sbin/service-appdata-backup-notify
+    owner: root
+    group: root
+    mode: "0700"
+  become: true
+  no_log: true
+  when: service_backup_push_token | length > 0
 
 - name: Install appdata backup systemd service
   ansible.builtin.template:

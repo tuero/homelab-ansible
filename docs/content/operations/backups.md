@@ -52,6 +52,27 @@ Marker:      /mnt/service-backups/ardougne/appdata/.last-success
 Downtime is limited to the local `rsync` to staging; compression and upload
 happen after services restart.
 
+### Failure alerts
+
+When the backup service stops, systemd runs
+`/usr/local/sbin/service-appdata-backup-notify`, which reports the result to an
+Uptime Kuma push monitor. The monitor alerts through Pushover and Discord when:
+
+- a backup fails (reported as down, with the reason)
+- no result arrives within 25 hours, for example because the VM or timer is off
+
+Set it up once:
+
+1. In Uptime Kuma, add a monitor of type **Push** named `Appdata backup` with a
+   heartbeat interval of `90000` seconds and `0` retries. Enable both
+   notifications.
+2. Copy the token from its Push URL (the part after `/api/push/`, without the
+   query string) into `vault_backup_push_token`.
+3. Run `./run.sh --limit services_servers --tags backups`.
+
+Without the token, backups run but send no alerts. Uptime Kuma runs on the same
+VM, so it cannot alert while Ardougne itself is down.
+
 ### Layout
 
 ```text
