@@ -12,6 +12,32 @@ variables. Nothing upgrades automatically. To update:
 The same command installs a fresh host or updates an existing one without
 deleting persistent application data.
 
+## Check for Updates
+
+From the controller:
+
+```bash
+./check-updates.sh
+```
+
+It compares every pinned container, AdGuard Home, Tailscale, and Caddy with the
+latest stable release. For each update it prints the release notes link, the
+line to paste into the role defaults, and the deploy command. It only reads:
+nothing is edited or deployed.
+
+| Status | Meaning |
+| --- | --- |
+| `MAJOR` | New major version. Read the release notes for breaking changes first |
+| `update` | New minor or patch version |
+| `rebuild` | Same application version in a newer container image |
+| `pin is newer` | The pin is ahead of the latest stable release |
+| `CHECK FAILED` | The lookup failed; the reason is printed at the end |
+
+New containers pinned by tag and digest in `roles/*/defaults/main.yml` are picked
+up automatically. If the image and GitHub repository names differ, add the pair
+to `SOURCES` in the script. Docker Engine, NVIDIA, CUDA, compiler, and Jupyter
+pins are not covered; see [APT Packages](#apt-packages).
+
 ## Pin Reference
 
 | Software | Pin variable(s) | Command |
