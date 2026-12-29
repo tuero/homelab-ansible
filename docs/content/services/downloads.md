@@ -18,7 +18,7 @@ docker compose --project-directory /srv/docker/compose/downloads ps
 | Regions | `CA Toronto`, `CA Ontario`, `CA Montreal` |
 | Port forwarding | On; only port-forwarding servers are used |
 | Firewall input | `8080` (qBittorrent web UI) |
-| Server list refresh | Every 480 h (20 days) |
+| Server list refresh | Every 12 h; must stay under 24 h, because the nightly backup restarts the timer |
 | State | `/srv/docker/appdata/gluetun` |
 
 Gluetun publishes host port `8080` for qBittorrent's web UI. Caddy reaches it

@@ -79,6 +79,13 @@ On a blank deployment:
 4. Tune intervals, accepted status codes, and thresholds. For endpoints that
    redirect, accept the appropriate `3xx` or monitor a direct endpoint.
 
+To be warned when certificate renewal fails, add an HTTP(s) monitor for
+`https://seerr.tuerolab.ca/api/v1/status` and turn on **Certificate Expiry
+Notification**. Caddy normally renews about a month before expiry, so an alert at
+21 days means renewal is failing. One monitor is enough to catch a bad Cloudflare
+token, because every certificate uses the same one. Uptime Kuma can reach this
+name only because `uptime_kuma_certificate_host` adds it to the container.
+
 A push monitor also reports nightly backup results; see
 [Failure alerts](../operations/backups.md#failure-alerts).
 

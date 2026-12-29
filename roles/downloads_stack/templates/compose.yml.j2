@@ -31,8 +31,9 @@ services:
       # Allow access to qBittorrent's Web UI from the LAN.
       FIREWALL_INPUT_PORTS: "{{ qbittorrent_webui_port }}"
 
-      # Refresh VPN provider server data every 20 days.
-      UPDATER_PERIOD: "480h"
+      # Refresh VPN provider server data. The timer restarts with the container,
+      # and the nightly backup restarts it, so this must stay well under 24h.
+      UPDATER_PERIOD: "12h"
 
       VPN_PORT_FORWARDING_UP_COMMAND: >-
         {% raw %}/bin/sh -c 'wget -O- -nv --retry-connrefused --post-data "json={\"listen_port\":{{PORT}},\"current_network_interface\":\"{{VPN_INTERFACE}}\",\"random_port\":false,\"upnp\":false}" http://127.0.0.1:8080/api/v2/app/setPreferences'{% endraw %}

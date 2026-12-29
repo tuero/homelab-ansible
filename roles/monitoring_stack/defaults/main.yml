@@ -8,3 +8,4 @@ uptime_kuma_image: "louislam/uptime-kuma:2.5.13@sha256:d4cc60d8f4f2b103425ae4206
 
 homepage_host: "homepage.tuerolab.ca"
 uptime_kuma_host: "status.tuerolab.ca"
+uptime_kuma_certificate_host: "seerr.tuerolab.ca"

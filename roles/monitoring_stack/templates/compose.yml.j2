@@ -29,6 +29,9 @@ services:
 
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      # The container's DNS cannot resolve the internal names. This one is for
+      # the monitor that watches Caddy and its certificate.
+      - "{{ uptime_kuma_certificate_host }}:{{ homelab_ips.services }}"
 
     networks:
       - {{ monitoring_network }}
