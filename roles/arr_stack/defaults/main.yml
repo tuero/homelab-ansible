@@ -22,12 +22,12 @@ arr_plex_auto_languages_update_strategy: "all"
 arr_plex_claim: "{{ lookup('ansible.builtin.env', 'PLEX_CLAIM') }}"
 
 arr_images:
-  jellyfin: "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls63@sha256:649412fe26b130d0c1bb534d815f411f9cbf220f4fb4bb1d70b18d1c2a48f760"
+  jellyfin: "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls66@sha256:934dee66596a9e6c81ea838cb9c436ca22f6fa34642c2b87ca1b36c8e975e924"
   seerr: "ghcr.io/seerr-team/seerr:v3.5.2@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2"
   plex_auto_languages: "remirigal/plex-auto-languages:v1.2.3@sha256:54bd9cf5d399514b8ed3052ce1d01a14375825a429653cb06da129685740889e"
-  plex: lscr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls337@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
+  plex: "lscr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls340@sha256:61b02a5581f539c418fd3aea890852ca35609ca8f47dba84283586cc168a1292"
   radarr: "lscr.io/linuxserver/radarr:7.1.2.11103-ls333@sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a"
-  sonarr: "lscr.io/linuxserver/sonarr:4.0.20.3014-ls326@sha256:f247545d23ba8b233d6604575347e48a623fe6ad75dda02348bf81917f3b5c06"
-  tautulli: "lscr.io/linuxserver/tautulli:v2.18.2-ls249@sha256:c6a48416d16b26f254b000133d2d844c1905ee58ed0f44aad9bda66598d39988"
-  bazarr: "lscr.io/linuxserver/bazarr:v1.6.0-ls359@sha256:45a0ba295f5ca41c2cf1853ecedc099fb6f23dabbc80b8c1a73cd85eb195b60c"
+  sonarr: "lscr.io/linuxserver/sonarr:4.0.20.3014-ls11@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293"
+  tautulli: "lscr.io/linuxserver/tautulli:v2.19.2-ls257@sha256:c8a800191a2d221642d436673f3bf3d08d39797dc71414e728499f8482cb3ef7"
+  bazarr: "lscr.io/linuxserver/bazarr:v1.6.3-ls378@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa"
   prowlarr: "lscr.io/linuxserver/prowlarr:3.2.1.5871-ls174@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f"
