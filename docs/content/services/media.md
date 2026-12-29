@@ -28,6 +28,20 @@ the shared `proxy` network reach each other by service name (for example
 Bazarr, and Prowlarr settings — indexers, download clients, and media roots —
 are created in their web UIs and preserved in appdata.
 
+### Allowed Hosts
+
+Radarr 7 and Prowlarr 3 answer `400 Bad Request` to any host name or address
+missing from **Settings › General › Allowed Hosts**, and ignore `0.0.0.0` there.
+Uptime Kuma, Homepage, Seerr, Bazarr, and the apps themselves connect by
+container name or LAN address, so list both. For Radarr:
+
+```text
+radarr, radarr.tuerolab.ca, ardougne.tuerolab.ca, 192.168.2.212
+```
+
+Use the matching names for Prowlarr. The setting lives in each app's
+`config.xml`, so the appdata archive includes it.
+
 ## Adding Media Services to an Existing Lab
 
 New services in this project need DNS, the container, a Caddy route, Homepage
