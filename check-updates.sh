@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# List available updates for the pinned containers, AdGuard Home, Tailscale and
-# Caddy. Read-only: it prints new pins but never edits files or deploys.
+# List available updates for the pinned containers, AdGuard Home and Caddy.
+# Read-only: it prints new pins but never edits files or deploys.
+# Tailscale is not listed because it updates itself.
 #
 # Set GITHUB_TOKEN, or log in with gh, to raise GitHub's limit of 60 requests an
 # hour. Each run makes about 20.
@@ -51,20 +52,12 @@ NOTES = {
 # Pins that are plain versions: variable -> GitHub repository.
 VERSIONS = {
     "adguardhome_version": "AdguardTeam/AdGuardHome",
-    "tailscale_version": "tailscale/tailscale",
     "caddy_version": "caddyserver/caddy",
     "caddy_cloudflare_module_version": "caddy-dns/cloudflare",
 }
 
-# Tailscale installs from APT, which can differ from the GitHub release.
-TAILSCALE_PACKAGES = (
-    "https://pkgs.tailscale.com/stable/ubuntu/dists/resolute/main/"
-    "binary-amd64/Packages"
-)
-
 COMMANDS = {
     "adguard": "--limit infra_servers --tags adguard",
-    "tailscale": "--limit infra_servers --tags tailscale",
     "arr_stack": "--limit services_servers --tags arr",
     "downloads_stack": "--limit services_servers --tags downloads",
     "monitoring_stack": "--limit services_servers --tags monitoring",
@@ -118,15 +111,6 @@ def latest_tag(repo):
     if not stable:
         raise ValueError("no stable release found")
     return max(stable, key=version)
-
-
-def latest_tailscale():
-    with request(TAILSCALE_PACKAGES) as response:
-        text = response.read().decode()
-    found = re.findall(r"^Package: tailscale\n(?:.+\n)*?Version: (\S+)", text, re.M)
-    if not found:
-        raise ValueError("no tailscale package found")
-    return max(found, key=version)
 
 
 def digest(image, tag):
@@ -205,10 +189,7 @@ def find_pins():
 
 def check(pin):
     try:
-        if pin["name"] == "tailscale":
-            latest = latest_tailscale()
-        else:
-            latest = latest_tag(pin["repo"])
+        latest = latest_tag(pin["repo"])
         pin["latest"] = latest
         pin["status"] = compare(pin["current"], latest)
         pin["notes"] = (

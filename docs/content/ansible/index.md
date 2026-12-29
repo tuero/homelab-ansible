@@ -82,7 +82,7 @@ Services VM:  truenas_mounts -> service_appdata_restore (recovery only)
 | `nvidia_cuda` | gpu | `nvidia`, `cuda` | NVIDIA driver and CUDA toolkit |
 | `jupyter` | gpu | `jupyter` | JupyterLab Conda env and systemd service |
 | `post_install` | gpu | `post` | Git identity, Neovim config, dotfiles, tmux, clangd, vcpkg, OpenCode |
-| `tailscale` | infra | `tailscale` | Pinned Tailscale, IP forwarding, subnet route and exit node |
+| `tailscale` | infra | `tailscale` | Tailscale with automatic updates, IP forwarding, subnet route and exit node |
 | `adguard` | infra | `adguard`, `dns` | Pinned AdGuard Home, first-run setup, DNS rewrites |
 | `service_appdata_restore` | services | `never`, `restore` | Guarded fresh-VM appdata restore |
 | `docker` | services | `docker`, `services` | Pinned Docker Engine, CIFS storage gate, `proxy` network |

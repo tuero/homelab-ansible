@@ -11,12 +11,16 @@ AdGuard configuration stays Ansible-managed; see
 
 ## Tailscale
 
-The `tailscale` role installs the pinned `tailscale_version` package, enables
-IPv4 and IPv6 forwarding, and — once the node is authenticated — runs:
+The `tailscale` role installs the current Tailscale package, enables IPv4 and
+IPv6 forwarding, and — once the node is authenticated — runs:
 
 ```text
 tailscale set --advertise-routes=192.168.2.0/24 --advertise-exit-node=true
+tailscale set --auto-update=true
 ```
+
+Tailscale is deliberately not pinned: it updates itself, which can briefly
+interrupt remote access.
 
 First-time enrollment and admin-console approval are manual:
 
@@ -36,6 +40,8 @@ Then rerun the role so it applies the advertisements:
 In the Tailscale admin console:
 
 - Approve the subnet route `192.168.2.0/24` and exit-node use.
+- Disable key expiry for Lumbridge. Otherwise remote access stops when the key
+  expires, until someone signs in again on the machine.
 - Configure split DNS: a custom nameserver `192.168.2.211`,
   **Restrict to search domain** `tuerolab.ca`, with **Use with exit node**
   enabled.

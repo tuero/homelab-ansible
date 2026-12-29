@@ -1,7 +1,8 @@
 # Updating Pinned Software
 
 Ansible converges each service to the version or image reference in its role
-variables. Nothing upgrades automatically. To update:
+variables. Nothing pinned upgrades automatically; Tailscale is the exception, as
+it is unpinned and [updates itself](../services/infra.md#tailscale). To update:
 
 1. Review the upstream release.
 2. Update the pin variable.
@@ -20,7 +21,7 @@ From the controller:
 ./check-updates.sh
 ```
 
-It compares every pinned container, AdGuard Home, Tailscale, and Caddy with the
+It compares every pinned container, AdGuard Home, and Caddy with the
 latest stable release. For each update it prints the release notes link, the
 line to paste into the role defaults, and the deploy command. It only reads:
 nothing is edited or deployed.
@@ -43,7 +44,6 @@ pins are not covered; see [APT Packages](#apt-packages).
 | Software | Pin variable(s) | Command |
 | --- | --- | --- |
 | AdGuard Home | `adguardhome_version` (`roles/adguard/defaults`) | `./run.sh --limit infra_servers --tags adguard` |
-| Tailscale | `tailscale_version` (`roles/tailscale/defaults`) | `./run.sh --limit infra_servers --tags tailscale` |
 | Docker Engine and plugins | `docker_ce_version`, `docker_containerd_version`, `docker_buildx_version`, `docker_compose_version` (`roles/docker/defaults`) | `./run.sh --limit services_servers --tags docker` |
 | Plex, Jellyfin, Seerr, Radarr, Sonarr, Tautulli, Bazarr, Prowlarr, Plex Auto Languages | `arr_images.<service>` (`roles/arr_stack/defaults`) | `./run.sh --limit services_servers --tags arr` |
 | Gluetun and qBittorrent | `gluetun_image`, `qbittorrent_image` (`roles/downloads_stack/defaults`) | `./run.sh --limit services_servers --tags downloads` |
@@ -145,9 +145,6 @@ apt-cache madison <package>
 ```
 
 ```bash
-# Lumbridge
-apt-cache policy tailscale
-
 # Ardougne
 for package in docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin; do
   apt-cache policy "$package"

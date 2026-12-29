@@ -16,13 +16,6 @@
     cmd: /tmp/tailscale-install.sh
   when: not tailscale_binary.stat.exists
 
-- name: Install requested Tailscale package version
-  ansible.builtin.apt:
-    name: "tailscale={{ tailscale_version }}"
-    state: present
-    allow_downgrade: true
-    update_cache: true
-
 - name: Ensure tailscaled is enabled and running
   ansible.builtin.systemd:
     name: tailscaled
@@ -71,6 +64,13 @@
   when:
     - tailscale_authenticated
     - tailscale_advertise_routes | length > 0
+  changed_when: false
+
+# Tailscale is deliberately not pinned: it updates itself.
+- name: Enable Tailscale automatic updates
+  ansible.builtin.command:
+    cmd: tailscale set --auto-update=true
+  when: tailscale_authenticated
   changed_when: false
 
 - name: Display authentication instructions
