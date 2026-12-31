@@ -165,6 +165,10 @@ On a blank install:
 3. Set the transcode path to `/transcode`.
 4. On Ardougne, run `docker exec jellyfin nvidia-smi`, force a 4K → 1080p
    transcode, and check the transcoding logs and GPU activity.
+5. In **Dashboard › Scheduled Tasks › Scan Media Library**, replace the default
+   12-hour trigger with an interval of 15 minutes. Real-time monitoring does not
+   detect files added to an SMB share from another machine, so new content only
+   appears after a scan.
 
 Homepage checks `http://jellyfin:8096/health`, and its Jellyfin widget uses
 `vault_homepage_jellyfin_token`.
