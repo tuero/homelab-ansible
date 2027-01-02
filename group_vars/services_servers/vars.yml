@@ -43,3 +43,10 @@ smb_mounts:
     file_mode: "0600"
     dir_mode: "0700"
     cifs_noperm: false
+
+# Update everything, including the NVIDIA driver, then reboot if needed. This
+# runs before the 04:30 appdata backup, which restarts the GPU containers.
+unattended_updates_on_calendar: "*-*-* 03:45:00"
+unattended_updates_reboot: true
+# Same as service_backup_lock_file, so a reboot never interrupts a backup.
+unattended_updates_reboot_lock_file: "/run/lock/service-appdata-backup.lock"

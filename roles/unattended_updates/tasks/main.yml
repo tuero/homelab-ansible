@@ -1,0 +1,71 @@
+---
+- name: Hold packages back from unattended upgrades
+  ansible.builtin.template:
+    src: 52homelab-unattended-upgrades.j2
+    dest: /etc/apt/apt.conf.d/52homelab-unattended-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Create daily upgrade override directories
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - apt-daily-upgrade.timer
+    - apt-daily-upgrade.service
+
+- name: Schedule the daily upgrade
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/apt-daily-upgrade.timer.d/homelab.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Timer]
+      OnCalendar=
+      OnCalendar={{ unattended_updates_on_calendar }}
+      RandomizedDelaySec=0
+  when: unattended_updates_on_calendar | length > 0
+  notify: Restart daily upgrade timer
+
+- name: Restore the default daily upgrade schedule
+  ansible.builtin.file:
+    path: /etc/systemd/system/apt-daily-upgrade.timer.d/homelab.conf
+    state: absent
+  when: unattended_updates_on_calendar | length == 0
+  notify: Restart daily upgrade timer
+
+- name: Install the post-upgrade reboot script
+  ansible.builtin.template:
+    src: reboot-after-upgrade.j2
+    dest: /usr/local/sbin/reboot-after-upgrade
+    owner: root
+    group: root
+    mode: "0755"
+  when: unattended_updates_reboot | bool
+
+- name: Reboot after the daily upgrade when needed
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/apt-daily-upgrade.service.d/homelab.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Service]
+      ExecStartPost=/usr/local/sbin/reboot-after-upgrade
+  when: unattended_updates_reboot | bool
+  notify: Restart daily upgrade timer
+
+- name: Remove the post-upgrade reboot when disabled
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/systemd/system/apt-daily-upgrade.service.d/homelab.conf
+    - /usr/local/sbin/reboot-after-upgrade
+  when: not (unattended_updates_reboot | bool)
+  notify: Restart daily upgrade timer

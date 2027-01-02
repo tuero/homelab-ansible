@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Managed by Ansible (unattended_updates role). Runs after the daily upgrade.
+# Pass --check to print the decision without rebooting.
+set -euo pipefail
+
+LOCK_FILE="{{ unattended_updates_reboot_lock_file }}"
+LOADED_VERSION_FILE="/sys/module/nvidia/version"
+REBOOT_REQUIRED_FILE="/run/reboot-required"
+
+reasons=()
+
+if [[ -e "$REBOOT_REQUIRED_FILE" ]]; then
+  reasons+=("Ubuntu requires a reboot")
+fi
+
+# Version of the installed driver libraries, without the packaging suffix.
+installed="$(
+  dpkg-query -W -f '${db:Status-Status} ${source:Upstream-Version}\n' \
+    'libnvidia-compute-*' 2>/dev/null | awk '$1 == "installed" {print $2; exit}' || true
+)"
+
+if [[ -n "$installed" ]]; then
+  loaded="$(cat "$LOADED_VERSION_FILE" 2>/dev/null || echo none)"
+  if [[ "$loaded" != "$installed" ]]; then
+    reasons+=("NVIDIA driver $loaded is loaded but $installed is installed")
+  fi
+fi
+
+if [[ -z "${reasons[*]:-}" ]]; then
+  echo "No reboot needed"
+  exit 0
+fi
+
+printf 'Reboot needed: %s\n' "${reasons[@]}"
+
+# Do not reboot into a system that is half upgraded or has no GPU driver.
+if [[ -n "$(dpkg --audit)" ]]; then
+  echo "ERROR: Not rebooting: dpkg reports incomplete packages" >&2
+  exit 1
+fi
+
+# GRUB boots the newest installed kernel.
+kernel="$(printf '%s\n' /boot/vmlinuz-* | sort -V | tail -n 1)"
+kernel="${kernel#/boot/vmlinuz-}"
+
+if [[ ! -s "/boot/initrd.img-$kernel" ]]; then
+  echo "ERROR: Not rebooting: kernel $kernel has no initrd" >&2
+  exit 1
+fi
+
+if [[ -n "$installed" ]]; then
+  module="$(modinfo -k "$kernel" -F version nvidia 2>/dev/null || echo none)"
+  if [[ "$module" != "$installed" ]]; then
+    echo "ERROR: Not rebooting: kernel $kernel has NVIDIA module $module, need $installed" >&2
+    exit 1
+  fi
+fi
+
+if [[ "${1:-}" == "--check" ]]; then
+  echo "Would reboot into kernel $kernel"
+  exit 0
+fi
+
+exec 9>"$LOCK_FILE"
+if ! flock -w 3600 9; then
+  echo "ERROR: Not rebooting: $LOCK_FILE is still held after an hour" >&2
+  exit 1
+fi
+
+echo "Rebooting into kernel $kernel"
+systemctl --no-block reboot

@@ -32,6 +32,9 @@
     - role: nvidia_cuda
       tags: [nvidia, cuda]
 
+    - role: unattended_updates
+      tags: [updates]
+
     - role: jupyter
       tags: [jupyter]
 
@@ -87,3 +90,6 @@
 
     - role: service_backups
       tags: [backups, services]
+
+    - role: unattended_updates
+      tags: [updates, services]

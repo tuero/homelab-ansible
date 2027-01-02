@@ -1,0 +1,25 @@
+---
+# Also imported by the NVIDIA roles. A driver patch upgrade does not create
+# /var/run/reboot-required, so compare the loaded and installed versions too.
+- name: Check whether a reboot is pending
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: common_reboot_required
+
+- name: Compare the loaded and installed NVIDIA driver versions
+  ansible.builtin.shell:
+    cmd: |
+      installed="$(dpkg-query -W -f '${db:Status-Status} ${source:Upstream-Version}\n' \
+        'libnvidia-compute-*' 2>/dev/null | awk '$1 == "installed" {print $2; exit}')"
+      loaded="$(cat /sys/module/nvidia/version 2>/dev/null || echo none)"
+      if [ -n "$installed" ] && [ "$loaded" != "$installed" ]; then
+        echo "loaded $loaded, installed $installed"
+      fi
+  register: common_nvidia_mismatch
+  changed_when: false
+  check_mode: false
+
+- name: Reboot when required or when the NVIDIA driver versions differ
+  ansible.builtin.reboot:
+    reboot_timeout: 900
+  when: common_reboot_required.stat.exists or common_nvidia_mismatch.stdout | length > 0

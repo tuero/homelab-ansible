@@ -1,0 +1,16 @@
+---
+# Packages that unattended-upgrades must leave alone, as Python regular
+# expressions matched from the start of the package name. Playbook runs still
+# upgrade them.
+unattended_updates_held_packages: []
+
+# Reboot straight after the daily upgrade when the loaded NVIDIA driver no
+# longer matches the installed one, or when Ubuntu asks for a reboot.
+unattended_updates_reboot: false
+
+# When the daily upgrade starts, in the timezone configured by the common role.
+# Empty keeps Ubuntu's default (06:00 plus up to an hour).
+unattended_updates_on_calendar: ""
+
+# The reboot waits for the holder of this lock, such as a running backup.
+unattended_updates_reboot_lock_file: "/run/lock/unattended-reboot.lock"

@@ -26,6 +26,7 @@ COMPOSE_PROJECTS=(
 )
 
 declare -A RUNNING_SERVICES=()
+RESTART_FAILED=0
 
 mkdir -p "$(dirname "$LOCK_FILE")"
 exec 9>"$LOCK_FILE"
@@ -142,13 +143,14 @@ rsync \
 #
 log "Local staging complete; restarting services"
 
-if ! restart_services; then
-  trap - EXIT
-  log "ERROR: One or more services failed to restart"
-  exit 1
-fi
-
 trap - EXIT
+
+# The staged copy is already consistent, so still archive it. The script exits
+# with status 3 at the end to raise an alert.
+if ! restart_services; then
+  RESTART_FAILED=1
+  log "ERROR: One or more services failed to restart; continuing with the archive"
+fi
 
 #
 # Create a metadata-preserving archive from the consistent staging tree.
@@ -246,5 +248,10 @@ published_at: $(date -Is)
 EOF
 trap - EXIT
 cleanup_incoming
+
+if (( RESTART_FAILED )); then
+  log "ERROR: Backup published, but one or more services failed to restart"
+  exit 3
+fi
 
 log "Backup completed successfully"

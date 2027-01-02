@@ -63,12 +63,5 @@
   loop: "{{ inbound_ssh_public_keys }}"
   when: inbound_ssh_public_keys | length > 0
 
-- name: Check whether an OS upgrade requires reboot
-  ansible.builtin.stat:
-    path: /var/run/reboot-required
-  register: common_reboot_required
-
 - name: Reboot after OS upgrade when required
-  ansible.builtin.reboot:
-    reboot_timeout: 900
-  when: common_reboot_required.stat.exists
+  ansible.builtin.import_tasks: reboot.yml

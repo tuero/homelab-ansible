@@ -178,8 +178,8 @@ configured before APT can discover its candidate version.
 `nvidia_container_driver_package` (Ardougne, `nvidia-driver-595-open`) fix the
 driver **branch** without pinning a patch release. OS upgrades can install newer
 patches within the branch, and the roles accept an installed version rather than
-downgrading it. Both roles reboot the VM when the driver installation changes or
-`/var/run/reboot-required` exists. The CUDA toolkit keeps its exact package
+downgrading it. Playbook runs reboot the VM when the loaded driver differs from
+the installed one or `/var/run/reboot-required` exists. The CUDA toolkit keeps its exact package
 version pin.
 
 On Varrock, the driver and toolkit pins depend on each other. The driver must
@@ -188,6 +188,27 @@ or `CUDA UMD Version` on newer drivers);
 otherwise kernels can fail to launch with `the provided PTX was compiled with an
 unsupported toolchain`. A newer driver with an older toolkit is fine. The
 `nvidia_cuda` role stops with an error when the driver is too old.
+
+A driver update without a reboot leaves the old kernel module loaded next to new
+libraries. GPU programs and containers then fail to start with `Driver/library
+version mismatch`. The `unattended_updates` role prevents this differently on
+each VM:
+
+| VM | Background updates | Reboot |
+| --- | --- | --- |
+| Ardougne | Everything, daily at 03:45 | Right after the update if needed, before the 04:30 backup |
+| Varrock | Everything except NVIDIA and kernel packages | Only during playbook runs, so GPU jobs are not killed |
+
+Run the playbook on Varrock regularly, because its kernel security fixes wait for
+it: `./run.sh --limit gpu_servers --tags common,nvidia`.
+
+On Ardougne, `/usr/local/sbin/reboot-after-upgrade` refuses to reboot if the
+newest kernel has no matching NVIDIA module. Check it with:
+
+```bash
+sudo reboot-after-upgrade --check
+journalctl -u apt-daily-upgrade.service
+```
 
 !!! tip
     Package repositories eventually drop old versions. Take a Proxmox VM backup

@@ -38,7 +38,8 @@ Marker:      /mnt/service-backups/ardougne/appdata/.last-success
 4. Records which services in those projects are running.
 5. Stops only those services (60-second timeout).
 6. Mirrors appdata to local staging with `rsync --delete`.
-7. Restarts the services (also on any failure, via a trap).
+7. Restarts the services (also on any failure, via a trap). If one does not
+   start, the backup continues and exits with status `3` at the end.
 8. Checks every expected directory is in staging.
 9. Creates a `zstd -19` `tar` archive preserving numeric ownership, modes,
    ACLs, extended attributes, and symlinks.
@@ -59,6 +60,7 @@ When the backup service stops, systemd runs
 Uptime Kuma push monitor. The monitor alerts through Pushover and Discord when:
 
 - a backup fails (reported as down, with the reason)
+- the archive was published but a service did not restart (`status 3`)
 - no result arrives within 25 hours, for example because the VM or timer is off
 
 Set it up once:

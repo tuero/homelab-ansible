@@ -1,0 +1,6 @@
+// Managed by Ansible (unattended_updates role).
+Unattended-Upgrade::Package-Blacklist {
+{% for package in unattended_updates_held_packages %}
+	"{{ package }}";
+{% endfor %}
+};

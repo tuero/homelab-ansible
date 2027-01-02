@@ -61,20 +61,21 @@ roles/                       one role per concern (below)
 All VMs:      common
 
 GPU VM:       dev_tools -> truenas_mounts -> project_sync -> github_ssh
-              -> nvidia_cuda -> jupyter -> post_install
+              -> nvidia_cuda -> unattended_updates -> jupyter -> post_install
 
 Infra VM:     tailscale -> adguard
 
 Services VM:  truenas_mounts -> service_appdata_restore (recovery only)
               -> docker -> nvidia_container -> arr_stack -> downloads_stack
               -> reverse_proxy -> monitoring_stack -> service_backups
+              -> unattended_updates
 ```
 
 ## Roles and Tags
 
 | Role | Host group | Tags | What it does |
 | --- | --- | --- | --- |
-| `common` | all | `common` | Asserts Ubuntu, dist-upgrades, sets `America/Toronto`, installs base packages and `qemu-guest-agent`, manages X11 forwarding and extra SSH keys, reboots if required |
+| `common` | all | `common` | Asserts Ubuntu, dist-upgrades, sets `America/Toronto`, installs base packages and `qemu-guest-agent`, manages X11 forwarding and extra SSH keys, reboots if required or if the NVIDIA driver versions differ |
 | `dev_tools` | gpu | `dev` | Dev packages, Rust, CMake and Neovim snaps, LLVM, tree-sitter, Miniconda, side-by-side GCC |
 | `truenas_mounts` | gpu, services | `storage` | SMB credentials file, mountpoints, CIFS `fstab` entries with automount |
 | `project_sync` | gpu | `projects` | `project-pull` / `project-push` commands |
@@ -92,6 +93,7 @@ Services VM:  truenas_mounts -> service_appdata_restore (recovery only)
 | `reverse_proxy` | services | `proxy`, `services` | Caddy with the Cloudflare DNS module |
 | `monitoring_stack` | services | `monitoring`, `services` | Homepage and Uptime Kuma |
 | `service_backups` | services | `backups`, `services` | Daily appdata archive to TrueNAS |
+| `unattended_updates` | gpu, services | `updates` (also `services` on Ardougne) | What Ubuntu updates in the background, when, and whether it reboots |
 
 `nvidia_container` runs only when `nvidia_container_enabled` is true, which it
 is for the services group.

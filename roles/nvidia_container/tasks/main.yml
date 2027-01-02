@@ -17,19 +17,11 @@
   ansible.builtin.apt:
     name: "{{ nvidia_container_driver_package }}"
     state: present
-  register: nvidia_container_driver_install
 
-- name: Check whether the VM requires a reboot
-  ansible.builtin.stat:
-    path: /var/run/reboot-required
-  register: nvidia_container_reboot_required
-
-- name: Reboot services VM after driver installation or pending kernel updates
-  ansible.builtin.reboot:
-    reboot_timeout: 900
-  when:
-    - not ansible_check_mode
-    - nvidia_container_driver_install.changed or nvidia_container_reboot_required.stat.exists
+- name: Reboot when the driver changed or a reboot is pending
+  ansible.builtin.import_role:
+    name: common
+    tasks_from: reboot
 
 - name: Verify NVIDIA driver and GPU inside the VM
   ansible.builtin.command: nvidia-smi

@@ -28,17 +28,11 @@
       - "{{ nvidia_kernel_modules_package }}"
     state: present
     update_cache: true
-  register: nvidia_driver_install
 
-- name: Check whether an earlier update requires reboot
-  ansible.builtin.stat:
-    path: /var/run/reboot-required
-  register: nvidia_reboot_required
-
-- name: Reboot after installing NVIDIA driver or when an update requires it
-  ansible.builtin.reboot:
-    reboot_timeout: 900
-  when: nvidia_driver_install.changed or nvidia_reboot_required.stat.exists
+- name: Reboot when the driver changed or a reboot is pending
+  ansible.builtin.import_role:
+    name: common
+    tasks_from: reboot
 
 - name: Verify NVIDIA driver after reboot
   ansible.builtin.command: nvidia-smi
